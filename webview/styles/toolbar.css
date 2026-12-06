@@ -71,7 +71,7 @@
 }
 
 .diagnosis-banner.confidence-partial {
-  border-color: color-mix(in srgb, var(--agent) 55%, var(--border));
+  border-color: color-mix(in srgb, var(--skill) 65%, var(--border));
 }
 
 .diagnosis-banner.confidence-none {
@@ -83,11 +83,27 @@
 }
 
 .diagnosis-copy strong {
-  display: block;
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--fg);
+}
+
+.diagnosis-copy strong::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--skill);
+  flex: 0 0 auto;
+}
+
+.diagnosis-banner.confidence-none .diagnosis-copy strong::before {
+  background: var(--muted);
 }
 
 .diagnosis-copy p {
@@ -129,11 +145,33 @@
   font-weight: 650;
 }
 
-.diagnosis-actions-hint {
-  margin: -2px 0 4px;
+.diagnosis-findings {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.diagnosis-findings li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.diagnosis-example-toggle {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--muted);
   font-size: 12px;
-  line-height: 1.4;
+}
+
+.diagnosis-example-toggle:hover {
+  color: var(--fg);
 }
 
 .toolbar-stats .stat {
@@ -195,10 +233,11 @@
 }
 
 .diagnosis-actions {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  min-width: 180px;
-  max-width: 260px;
+  align-items: flex-start;
+  justify-content: flex-end;
 }
 
 .inspector-actions,

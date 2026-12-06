@@ -39,6 +39,14 @@ describe("derived flow view", () => {
     expect(deriveAppView(input({ diagnosis: emptyDiagnosis() })).showDiagnosis).toBe(true);
   });
 
+  it("hides the dashed-edge hint while the diagnosis strip is showing", () => {
+    expect(deriveAppView(input({ diagnosis: emptyDiagnosis() })).hint).toBe("");
+  });
+
+  it("keeps the refresh hint when files changed during a diagnosis", () => {
+    expect(deriveAppView(input({ stale: true, diagnosis: emptyDiagnosis() })).hint).toMatch(/Refresh/);
+  });
+
   it("counts the compact chips that are actually drawn", () => {
     const procedure = {
       ...emptyGraph,

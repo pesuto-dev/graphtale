@@ -207,7 +207,7 @@ async function checkLightNarrow(page: Page, output: string): Promise<void> {
 async function checkEmptyCatalog(page: Page, root: string): Promise<void> {
   const prose = path.join(root, "fixtures/release-samples/prose-translator");
   await showSkill(page, prose);
-  await page.getByRole("button", { name: "Inspect files in Catalog", exact: true }).click();
+  await page.getByRole("tab", { name: "Catalog", exact: true }).click();
   assert(await page.locator(".inventory").isVisible());
 }
 

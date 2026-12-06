@@ -143,7 +143,7 @@ export function AppToolbar(props: AppToolbarProps): ReactElement {
           <span className="status-pill on">viewer</span>
         </div>
         <ViewTabs view={props.view} onChange={props.onSwitchView} />
-        <p className="hint">{props.hint}</p>
+        {props.hint ? <p className="hint">{props.hint}</p> : null}
       </div>
       <ToolbarStats {...props} />
     </header>
