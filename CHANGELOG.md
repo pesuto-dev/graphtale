@@ -7,14 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-06
+
 ### Added
 
 - Skills sidebar row actions: **Copy Relative Path** and **Reveal Skill Folder** (hover inline icons and context menu). Paths match the tree description (`~.codex/skills/…` or workspace-relative).
-- Skills sidebar groups (Workspace / User / Plugins), filter box, multi-select copy/reveal, and **Reveal SKILL.md** (optional larger UX; separate commit).
+- Skills sidebar groups (Workspace / User / Plugins), a filter box, multi-select copy and reveal, and **Reveal SKILL.md**.
+- Flow reads Mermaid `flowchart` and `graph` blocks, Markdown checklists, and `Step` / `Phase` headings. Discovery includes `.github/skills` next to the existing skill folders.
+- The inspector shows a step's place in the flow. **From** and **Next** open the surrounding steps. **Hide** stays a quiet control, and **Open instruction** sits with the source location.
 
 ### Changed
 
 - The skill-standard and fix-prompt target is now agentskills Markdown (lists, checklists, Step/Phase headings) and Mermaid flowcharts per [ADR 0012](docs/adr/0012-adopt-agentskills-and-mermaid.md) and [ADR 0013](docs/adr/0013-fixture-and-docs-follow-agentskills.md). Legacy P/N remains a silent parser fallback; fixtures and docs follow that story.
+- When Flow cannot read a step order, the diagnosis stays a short strip. Findings and the rewrite example open only on request, so the graph is not pushed aside. **Copy fix prompt** stays the repair action.
+- The inspector is a resizable split pane: on the right on wide panels and at the bottom on narrow panels, with a draggable sash. A toolbar toggle replaces the collapsed footer strip. The header and Open action stay above a framed source card. Non-Markdown files render as plain code, and a repeated summary is shown once. Catalog paths are skill-relative. The toolbar uses segmented view tabs, inline Go to step search, and compact Flow stat pills.
+
+### Fixed
+
+- A level-1 title that uses a skip word, such as `# Release notes` or `# Options pricing`, is no longer treated as a skipped section, so the skill still parses.
 
 ## [0.3.2] - 2026-10-22
 
