@@ -78,15 +78,23 @@ These contributed commands are the public interface:
 | `graphtale.openViewer` | Open Agent Skill Flow | Command Palette, `SKILL.md` editor title, explorer context menu |
 | `graphtale.refresh` | Refresh open skill | Command Palette |
 | `graphtale.refreshTree` | Refresh Skills | Command Palette and the Skills view title |
+| `graphtale.filterSkills` | Filter Skills | Skills view title |
+| `graphtale.clearSkillFilter` | Clear Skills Filter | Skills view title, while a filter is active |
+| `graphtale.copySkillPath` | Copy Relative Path | Skills row (hover icon and context menu; multi-select copies every selected row) |
+| `graphtale.revealSkill` | Reveal Skill Folder | Skills row (hover icon and context menu; multi-select reveals every selected row) |
+| `graphtale.revealSkillFile` | Reveal SKILL.md | Skills row context menu |
 
 The activity bar container **Graphtale** has one view, **Skills**
-(`graphtale.skills`). It lists discovered skills. Opening one shows the webview.
+(`graphtale.skills`). Skills are grouped as Workspace, User, and Plugins.
+**Filter Skills** narrows that list by name, path, or description. Row actions
+copy the relative path, reveal the skill folder, and reveal `SKILL.md`.
+Opening a skill shows the webview.
 
 Inside the webview:
 
 - **Flow** is the supported instruction graph. **Go to step** finds a step by title or number, centers it, and opens the inspector. Ctrl or Cmd+F focuses that field. **Compact** packs the same graph into wrapped rows. Outside Compact, **Layout** switches between top-to-bottom and left-to-right. Nodes are not draggable and edges are not editable.
 - **Catalog** is a grouped file inventory. Search filters by file name, path, and description. It does not imply execution order.
-- The inspector shows the selected step’s source text. **Open instruction** (or **Open file** when the node has no instruction range) and **Open referenced resource** open the editor. Double-click a node to open its file.
+- The inspector shows the selected step’s source text and where that step sits in the flow. **From** and **Next** select the surrounding steps. Drag the sash to resize the pane: it stays on the right on a wide panel and docks at the bottom on a narrow one. **Open instruction** (or **Open file** when the node has no instruction range) and **Open referenced resource** open the editor. Double-click a node to open its file.
 - A diagnosis strip appears when coverage is partial or missing. It states what Flow could not read. The sentences stay behind **Findings** until opened, and a rewrite sample stays behind **Show rewrite example**. **Copy fix prompt** copies a prompt for your AI chat to the clipboard. It names the skill file and who owns it, gives one concrete repair towards the [skill structure standard](docs/skill-standard.md) with checks for the AI tool to run, asks for a diff and your approval, and offers registering the skill's language as an alternative. High confidence means the recognized structure has supported relationships. It is not a probability that every sentence was understood.
 
 There is no `configuration` contribution and no account or API key. Section headings are English by default. To recognize headings in another language, list them in `~/.graphtale/languages.json`; the fix prompt explains the format.
