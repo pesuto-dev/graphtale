@@ -131,6 +131,42 @@
   color: var(--muted);
 }
 
+.inspector-md a {
+  color: var(--reference);
+  text-decoration: none;
+}
+
+.inspector-md a:hover {
+  text-decoration: underline;
+}
+
+.inspector-md hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 10px 0;
+}
+
+.inspector-md table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0;
+  font-size: 12px;
+  display: block;
+  overflow-x: auto;
+}
+
+.inspector-md th,
+.inspector-md td {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  text-align: left;
+}
+
+.inspector-md th {
+  background: var(--fill);
+  font-weight: 600;
+}
+
 .inspector-code {
   margin: 0;
   padding: 10px 12px;

@@ -1,0 +1,211 @@
+.diagnosis-banner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 8px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--skill);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--fill) 92%, transparent);
+}
+
+.diagnosis-banner.confidence-partial {
+  border-left-color: var(--skill);
+}
+
+.diagnosis-banner.confidence-none {
+  border-left-color: var(--muted);
+}
+
+.diagnosis-copy {
+  min-width: 0;
+}
+
+.diagnosis-copy strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--fg);
+}
+
+.diagnosis-copy strong::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--skill);
+  flex: 0 0 auto;
+}
+
+.diagnosis-banner.confidence-none .diagnosis-copy strong::before {
+  background: var(--muted);
+}
+
+.diagnosis-copy p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--fg);
+}
+
+.diagnosis-copy .diagnosis-hint {
+  color: var(--muted);
+}
+
+.diagnosis-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+.diagnosis-action-btn {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.diagnosis-action-btn.active {
+  background: color-mix(in srgb, var(--accent) 16%, var(--fill));
+  border-color: var(--accent);
+}
+
+.fix-prompt-btn {
+  flex-shrink: 0;
+  background: var(--vscode-button-background, var(--accent));
+  color: var(--vscode-button-foreground, #fff);
+  border-color: transparent;
+  font-weight: 600;
+}
+
+.fix-prompt-btn:hover {
+  background: var(--vscode-button-hoverBackground, color-mix(in srgb, var(--accent) 85%, var(--fg)));
+  border-color: transparent;
+}
+
+.diagnosis-findings {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.diagnosis-findings li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.diagnosis-index {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.fix-prompt-text {
+  margin: 8px 0 0;
+  max-height: 7.5em;
+  overflow: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bg) 75%, transparent);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.diagnosis-banner-example {
+  max-height: none;
+  color: var(--fg);
+}
+
+.error-banner,
+.read-warnings {
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.error-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 10px 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--script);
+  background: color-mix(in srgb, var(--script) 10%, var(--fill));
+}
+
+.error-banner > button {
+  flex-shrink: 0;
+  white-space: nowrap;
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.read-warnings {
+  margin: 0 0 8px;
+  padding: 7px 12px;
+  border-left: 3px solid var(--skill);
+  background: color-mix(in srgb, var(--fill) 90%, transparent);
+  max-height: 120px;
+  overflow: auto;
+}
+
+.read-warnings summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.read-warnings ul {
+  margin: 6px 0 2px;
+  padding-left: 18px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.flow-empty {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.flow-empty p {
+  margin: 0;
+  font-size: 13px;
+}

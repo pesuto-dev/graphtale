@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import type { NodeKind } from "@shared/protocol";
 import { kindLabel } from "@shared/kind";
 import { ShapeMark } from "./ShapeMark";
@@ -10,7 +11,7 @@ export function Legend({
 }: {
   showGate?: boolean;
   showProcedureHints?: boolean;
-}) {
+}): ReactElement {
   const kinds: NodeKind[] = showGate ? ["skill", "gate", "agent", "reference", "script", "shared"] : KINDS;
   return (
     <div className="legend">
@@ -20,6 +21,7 @@ export function Legend({
           {kindLabel(kind)}
         </span>
       ))}
+      <span className="legend-sep" aria-hidden="true" />
       <span className="legend-item">
         <span className="legend-line" />
         explicit

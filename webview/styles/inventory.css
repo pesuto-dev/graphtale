@@ -9,18 +9,18 @@
 
 .inventory-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 16px;
-  padding: 8px 10px 12px;
+  gap: 10px 16px;
+  padding: 6px 10px 10px;
   border-bottom: 1px solid var(--border);
   min-width: 0;
 }
 
 .inventory-head h2 {
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 650;
 }
 
@@ -121,7 +121,7 @@
 }
 
 .inventory-row.is-selected {
-  background: color-mix(in srgb, var(--fill) 70%, var(--bg));
+  background: color-mix(in srgb, var(--accent) 12%, var(--fill));
   border-color: var(--accent);
 }
 

@@ -114,6 +114,7 @@ function FlowBody({
     return (
       <CatalogInventory
         nodes={model.display.nodes}
+        rootPath={model.display.rootPath}
         selectedId={state.selectedId}
         onSelect={state.selectNode}
         onOpen={(nodeId) => {

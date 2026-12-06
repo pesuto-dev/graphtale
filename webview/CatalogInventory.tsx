@@ -2,6 +2,7 @@ import type { ReactElement, Ref } from "react";
 import type { SkillNode } from "@shared/protocol";
 import { kindLabel } from "@shared/kind";
 import { CatalogSearch } from "./CatalogSearch";
+import { inspectorPlace } from "./inspectorModel";
 import { inventoryCounts, type InventoryGroup } from "./inventoryGroups";
 import { ShapeMark } from "./ShapeMark";
 import { useCatalogSearch } from "./useCatalogSearch";
@@ -12,6 +13,17 @@ export { groupInventory, inventoryCounts } from "./inventoryGroups";
 interface StatItem {
   label: string;
   count: number;
+}
+
+function relativeSkillPath(filePath: string, rootPath: string | undefined): string {
+  if (rootPath) {
+    const normPath = filePath.replaceAll("\\", "/");
+    const normRoot = rootPath.replaceAll("\\", "/").replace(/\/+$/, "");
+    if (normPath.startsWith(`${normRoot}/`)) {
+      return normPath.slice(normRoot.length + 1);
+    }
+  }
+  return inspectorPlace(filePath);
 }
 
 function InventoryStats({ counts }: { counts: ReturnType<typeof inventoryCounts> }): ReactElement {
@@ -35,11 +47,13 @@ function InventoryStats({ counts }: { counts: ReturnType<typeof inventoryCounts>
 
 function InventoryRow({
   node,
+  rootPath,
   selected,
   onSelect,
   onOpen,
 }: {
   node: SkillNode;
+  rootPath?: string;
   selected: boolean;
   onSelect: (id: string) => void;
   onOpen: (nodeId: string) => void;
@@ -63,7 +77,9 @@ function InventoryRow({
           <span className="inventory-kind">{kindLabel(node.kind)}</span>
         </span>
         {node.summary ? <span className="inventory-summary">{node.summary}</span> : null}
-        <span className="inventory-path" title={node.path}>{node.path}</span>
+        <span className="inventory-path" title={node.path}>
+          {relativeSkillPath(node.path, rootPath)}
+        </span>
       </button>
     </li>
   );
@@ -79,11 +95,13 @@ function InventoryEmpty(): ReactElement {
 
 function InventoryGroupSection({
   group,
+  rootPath,
   selectedId,
   onSelect,
   onOpen,
 }: {
   group: InventoryGroup;
+  rootPath?: string;
   selectedId: string | undefined;
   onSelect: (id: string) => void;
   onOpen: (nodeId: string) => void;
@@ -99,6 +117,7 @@ function InventoryGroupSection({
           <InventoryRow
             key={item.id}
             node={item}
+            rootPath={rootPath}
             selected={item.id === selectedId}
             onSelect={onSelect}
             onOpen={onOpen}
@@ -112,13 +131,7 @@ function InventoryGroupSection({
 function InventoryHeader({ nodes }: { nodes: SkillNode[] }): ReactElement {
   return (
     <header className="inventory-head">
-      <div>
-        <h2>Inventory</h2>
-        <p className="hint">
-          What this skill contains on disk. Open a file, or switch to Flow for supported instruction
-          structure.
-        </p>
-      </div>
+      <h2>Inventory</h2>
       <InventoryStats counts={inventoryCounts(nodes)} />
     </header>
   );
@@ -131,6 +144,7 @@ function NoMatch({ query }: { query: string }): ReactElement {
 interface InventoryBodyProps {
   total: number;
   query: string;
+  rootPath?: string;
   groups: InventoryGroup[];
   selectedId: string | undefined;
   onSelect: (id: string) => void;
@@ -150,6 +164,7 @@ function InventoryBody(props: InventoryBodyProps): ReactElement {
           <InventoryGroupSection
             key={group.id}
             group={group}
+            rootPath={props.rootPath}
             selectedId={props.selectedId}
             onSelect={props.onSelect}
             onOpen={props.onOpen}
@@ -163,6 +178,7 @@ function InventoryBody(props: InventoryBodyProps): ReactElement {
 
 export interface CatalogInventoryProps {
   nodes: SkillNode[];
+  rootPath?: string;
   selectedId: string | undefined;
   onSelect: (id: string) => void;
   onOpen: (nodeId: string) => void;
@@ -171,6 +187,7 @@ export interface CatalogInventoryProps {
 
 export function CatalogInventory({
   nodes,
+  rootPath,
   selectedId,
   onSelect,
   onOpen,
@@ -190,6 +207,7 @@ export function CatalogInventory({
       <InventoryBody
         total={nodes.length}
         query={search.query}
+        rootPath={rootPath}
         groups={search.groups}
         selectedId={selectedId}
         onSelect={onSelect}

@@ -123,10 +123,6 @@ export const temporaryExceptions = {
     "@typescript-eslint/restrict-template-expressions",
     "max-params",
   ],
-  // L7 Missing return type on function.
-  "webview/Legend.tsx": [
-    "@typescript-eslint/explicit-module-boundary-types",
-  ],
   // L5 Function 'KindIcon' has too many lines (64). Maximum allowed is 60. L71 Missing return type on function.
   "webview/ShapeMark.tsx": [
     "@typescript-eslint/explicit-module-boundary-types",

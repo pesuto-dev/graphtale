@@ -28,54 +28,33 @@ export interface AppToolbarProps {
   stepSearchRef: Ref<HTMLInputElement>;
 }
 
-function countLabel(view: GraphView, compact: boolean): string {
-  if (view !== "flow") {
-    return "nodes";
+function countLabel(compact: boolean, count: number): string {
+  if (compact) {
+    return "shown";
   }
-  return compact ? "shown" : "steps";
+  return count === 1 ? "step" : "steps";
 }
 
 function refreshClass(stale: boolean): string {
-  return stale ? "refresh-btn is-stale" : "refresh-btn";
+  return stale ? "toolbar-btn refresh-btn is-stale" : "toolbar-btn refresh-btn";
 }
 
 function refreshLabel(stale: boolean): string {
   return stale ? "Refresh · files changed" : "Refresh";
 }
 
-function SecondaryStat(props: AppToolbarProps): ReactElement | null {
-  if (props.view !== "flow") {
-    return null;
-  }
-  const scripts = props.scriptCount > 0;
+function RefreshIcon(): ReactElement {
   return (
-    <span className="stat">
-      <strong>{scripts ? props.scriptCount : props.gateCount}</strong>
-      {scripts ? "scripts" : "gates"}
-    </span>
-  );
-}
-
-function CompactButton(props: AppToolbarProps): ReactElement | null {
-  if (props.view !== "flow") {
-    return null;
-  }
-  return (
-    <button type="button" className={props.compact ? "active" : ""} onClick={props.onToggleCompact}>
-      Compact
-    </button>
-  );
-}
-
-function DirectionButton(props: AppToolbarProps): ReactElement | null {
-  if (props.view !== "flow" || props.compact) {
-    return null;
-  }
-  const label = props.direction === "LR" ? "left to right" : "top to bottom";
-  return (
-    <button type="button" onClick={props.onToggleDirection}>
-      Layout {label}
-    </button>
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path
+        d="M13 8a5 5 0 1 1-1.4-3.5M13 2.8v2.7h-2.7"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 
@@ -88,11 +67,65 @@ function InspectorIcon(): ReactElement {
   );
 }
 
+function FlowStats(props: AppToolbarProps): ReactElement | null {
+  if (props.view !== "flow") {
+    return null;
+  }
+  const pills: { label: string; count: number }[] = [
+    { label: countLabel(props.compact, props.inventoryCount), count: props.inventoryCount },
+  ];
+  if (props.agentCount > 0) {
+    pills.push({ label: props.agentCount === 1 ? "agent" : "agents", count: props.agentCount });
+  }
+  if (props.scriptCount > 0) {
+    pills.push({ label: props.scriptCount === 1 ? "script" : "scripts", count: props.scriptCount });
+  } else if (props.gateCount > 0) {
+    pills.push({ label: props.gateCount === 1 ? "gate" : "gates", count: props.gateCount });
+  }
+  return (
+    <div className="toolbar-metrics">
+      {pills.map((pill) => (
+        <span key={pill.label} className="stat">
+          <strong>{pill.count}</strong>
+          <span>{pill.label}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function CompactButton(props: AppToolbarProps): ReactElement | null {
+  if (props.view !== "flow") {
+    return null;
+  }
+  return (
+    <button
+      type="button"
+      className={props.compact ? "toolbar-btn active" : "toolbar-btn"}
+      onClick={props.onToggleCompact}
+    >
+      Compact
+    </button>
+  );
+}
+
+function DirectionButton(props: AppToolbarProps): ReactElement | null {
+  if (props.view !== "flow" || props.compact) {
+    return null;
+  }
+  const label = props.direction === "LR" ? "left to right" : "top to bottom";
+  return (
+    <button type="button" className="toolbar-btn" onClick={props.onToggleDirection}>
+      Layout {label}
+    </button>
+  );
+}
+
 function InspectorToggleButton(props: AppToolbarProps): ReactElement {
   return (
     <button
       type="button"
-      className={props.inspectorOpen ? "inspector-toggle active" : "inspector-toggle"}
+      className={props.inspectorOpen ? "toolbar-btn inspector-toggle active" : "toolbar-btn inspector-toggle"}
       onClick={props.onToggleInspector}
       aria-expanded={props.inspectorOpen}
       aria-label={props.inspectorOpen ? "Inspector" : "Show inspector"}
@@ -115,21 +148,16 @@ function ToolbarStats(props: AppToolbarProps): ReactElement {
   return (
     <div className="toolbar-stats">
       <StepSearch {...props} />
-      <span className="stat">
-        <strong>{props.inventoryCount}</strong>
-        {countLabel(props.view, props.compact)}
-      </span>
-      <span className="stat">
-        <strong>{props.agentCount}</strong>
-        agents
-      </span>
-      <SecondaryStat {...props} />
-      <button type="button" className={refreshClass(props.stale)} onClick={props.onRefresh}>
-        {refreshLabel(props.stale)}
-      </button>
-      <CompactButton {...props} />
-      <DirectionButton {...props} />
-      <InspectorToggleButton {...props} />
+      <FlowStats {...props} />
+      <div className="toolbar-actions">
+        <button type="button" className={refreshClass(props.stale)} onClick={props.onRefresh}>
+          <RefreshIcon />
+          <span>{refreshLabel(props.stale)}</span>
+        </button>
+        <CompactButton {...props} />
+        <DirectionButton {...props} />
+        <InspectorToggleButton {...props} />
+      </div>
     </div>
   );
 }
@@ -169,13 +197,12 @@ export function toolbarProps(input: {
 export function AppToolbar(props: AppToolbarProps): ReactElement {
   return (
     <header className="toolbar">
-      <div>
+      <div className="toolbar-lead">
         <div className="title-row">
           <h1>{props.skillName || "Graphtale"}</h1>
-          <span className="status-pill on">viewer</span>
+          <ViewTabs view={props.view} onChange={props.onSwitchView} />
         </div>
-        <ViewTabs view={props.view} onChange={props.onSwitchView} />
-        {props.hint ? <p className="hint">{props.hint}</p> : null}
+        {props.hint ? <p className="hint toolbar-hint">{props.hint}</p> : null}
       </div>
       <ToolbarStats {...props} />
     </header>

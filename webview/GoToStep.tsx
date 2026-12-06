@@ -9,13 +9,25 @@ export interface GoToStepProps {
   inputRef?: Ref<HTMLInputElement>;
 }
 
+function SearchIcon(): ReactElement {
+  return (
+    <svg className="search-field-icon" viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function GoToStep({ nodes, onGo, inputRef }: GoToStepProps): ReactElement {
   const step = useGoToStep(nodes, onGo);
   return (
     <div className="go-to-step search-field">
-      <label htmlFor="go-to-step">Go to step</label>
+      <label className="sr-only" htmlFor="go-to-step">Go to step</label>
       <div className="go-to-step-control">
-        <GoToStepInput step={step} inputRef={inputRef} />
+        <div className="search-input-wrap">
+          <SearchIcon />
+          <GoToStepInput step={step} inputRef={inputRef} />
+        </div>
         {step.shown ? (
           <GoToStepList
             listId={step.listId}
