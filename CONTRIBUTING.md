@@ -25,6 +25,7 @@ Useful commands:
 | `npm run compile` | Bundle the extension host and the webview into `dist/` |
 | `npm run preview` | Browser preview of the webview with fixture data |
 | `npm run package` | Build and create a local `.vsix` (does not publish) |
+| `npm run demo:gif` | Record `docs/media/demo.gif` in a clean VS Code window (see [the release checklist](docs/release.md)) |
 
 Before opening a pull request, run `npm run lint`, `npm run lint:css`,
 `npm run check:sizes`, `npm run check`, `npm test`, and `npm run validate`.
