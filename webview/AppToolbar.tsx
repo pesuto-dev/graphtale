@@ -12,6 +12,7 @@ export interface AppToolbarProps {
   stale: boolean;
   compact: boolean;
   direction: LayoutDirection;
+  inspectorOpen: boolean;
   hint: string;
   inventoryCount: number;
   agentCount: number;
@@ -20,6 +21,7 @@ export interface AppToolbarProps {
   onSwitchView: (next: GraphView) => void;
   onToggleCompact: () => void;
   onToggleDirection: () => void;
+  onToggleInspector: () => void;
   onRefresh: () => void;
   stepNodes: SkillNode[];
   onGoToStep: (id: string) => void;
@@ -77,6 +79,31 @@ function DirectionButton(props: AppToolbarProps): ReactElement | null {
   );
 }
 
+function InspectorIcon(): ReactElement {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <rect x="2" y="2.5" width="12" height="11" rx="2" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M10 2.5v11" stroke="currentColor" strokeWidth="1.4" />
+    </svg>
+  );
+}
+
+function InspectorToggleButton(props: AppToolbarProps): ReactElement {
+  return (
+    <button
+      type="button"
+      className={props.inspectorOpen ? "inspector-toggle active" : "inspector-toggle"}
+      onClick={props.onToggleInspector}
+      aria-expanded={props.inspectorOpen}
+      aria-label={props.inspectorOpen ? "Inspector" : "Show inspector"}
+      title={props.inspectorOpen ? "Hide inspector" : "Show inspector"}
+    >
+      <InspectorIcon />
+      <span>Inspector</span>
+    </button>
+  );
+}
+
 function StepSearch(props: AppToolbarProps): ReactElement | null {
   if (props.view !== "flow" || props.stepNodes.length === 0) {
     return null;
@@ -102,6 +129,7 @@ function ToolbarStats(props: AppToolbarProps): ReactElement {
       </button>
       <CompactButton {...props} />
       <DirectionButton {...props} />
+      <InspectorToggleButton {...props} />
     </div>
   );
 }
@@ -119,6 +147,7 @@ export function toolbarProps(input: {
     stale: state.stale,
     compact: state.compact,
     direction: state.direction,
+    inspectorOpen: state.inspectorOpen,
     hint: model.hint,
     inventoryCount: model.inventoryCount,
     agentCount: model.agentCount,
@@ -127,6 +156,9 @@ export function toolbarProps(input: {
     onSwitchView: state.switchView,
     onToggleCompact: state.toggleCompact,
     onToggleDirection: state.toggleDirection,
+    onToggleInspector: () => {
+      state.setInspectorOpen((value) => !value);
+    },
     onRefresh,
     stepNodes: nodesPresentOnFlow(model.display.nodes, model.flow.nodes),
     onGoToStep: state.goToNode,

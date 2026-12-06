@@ -1,176 +1,218 @@
-import Markdown from "react-markdown";
-import type { ReactElement } from "react";
+import type { CSSProperties, KeyboardEvent, ReactElement } from "react";
 import type { FileContentPayload, SkillEdge, SkillNode } from "@shared/protocol";
-import { kindLabel } from "@shared/kind";
-import { inspectorCaption, inspectorLinks, inspectorPlace, inspectorRole, sourceLines, type InspectorLink } from "./inspectorModel";
+import { kindClass, kindLabel } from "@shared/kind";
+import {
+  distinctSummary,
+  inspectorLinks,
+  inspectorPlace,
+  inspectorRole,
+  resourceBasename,
+  sourceLines,
+} from "./inspectorModel";
+import { ConnectionsSection, SourceCard } from "./InspectorSections";
 import { ShapeMark } from "./ShapeMark";
+import type { InspectorDock } from "./useInspectorResize";
 import { vscode } from "./vscode";
 
-export function Inspector({
-  open,
-  onToggle,
-  node,
-  content,
-  edges,
-  nodes,
-  onSelectNode,
-}: {
+export interface InspectorProps {
   open: boolean;
+  dock: InspectorDock;
+  panelStyle: CSSProperties;
   onToggle: () => void;
   node: SkillNode | undefined;
   content: FileContentPayload | undefined;
   edges: SkillEdge[];
   nodes: SkillNode[];
   onSelectNode: (id: string) => void;
-}): ReactElement {
-  if (!open) {
-    return (
-      <section className="inspector collapsed">
-        <button type="button" className="inspector-hide" onClick={onToggle} aria-expanded={false}>Show inspector</button>
-        <span className="hint">Select a step to inspect its source.</span>
-      </section>
-    );
-  }
-  if (!node) {
-    return (
-      <section className="inspector">
-        <header className="inspector-head">
-          <h2>Inspector</h2>
-          <button type="button" className="inspector-hide" onClick={onToggle} aria-expanded={true}>Hide inspector</button>
-        </header>
-        <p className="hint">Select a node to read the file it belongs to.</p>
-      </section>
-    );
-  }
-  return <InspectorBody node={node} content={content} edges={edges} nodes={nodes} onToggle={onToggle} onSelectNode={onSelectNode} />;
 }
 
-function InspectorBody({
-  node,
-  content,
-  edges,
-  nodes,
+function CloseIcon(): ReactElement {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path
+        d="M4.5 4.5l7 7M11.5 4.5l-7 7"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function OpenIcon(): ReactElement {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path
+        d="M6.5 3.5h6v6M12.5 3.5L6.5 9.5M10.5 10.5v2h-7v-7h2"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function CloseButton({ onToggle }: { onToggle: () => void }): ReactElement {
+  return (
+    <button
+      type="button"
+      className="inspector-close"
+      onClick={onToggle}
+      aria-label="Hide inspector"
+      aria-expanded={true}
+      title="Hide inspector (Esc)"
+    >
+      <CloseIcon />
+    </button>
+  );
+}
+
+function EmptyInspector({
+  dock,
+  panelStyle,
   onToggle,
-  onSelectNode,
+  onKeyDown,
 }: {
-  node: SkillNode;
-  content: FileContentPayload | undefined;
-  edges: SkillEdge[];
-  nodes: SkillNode[];
+  dock: InspectorDock;
+  panelStyle: CSSProperties;
   onToggle: () => void;
-  onSelectNode: (id: string) => void;
+  onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
 }): ReactElement {
-  const text = content?.nodeId === node.id ? content.text : "";
-  const wrapper = content?.nodeId === node.id ? content.wrapper : undefined;
-  const place = [inspectorPlace(node.path), sourceLines(node.source)].filter((part) => part.length > 0).join(" · ");
-  const role = inspectorRole(node);
   return (
-    <section className="inspector">
+    <aside
+      className={`inspector inspector-dock-${dock}`}
+      aria-label="Step inspector"
+      style={panelStyle}
+      onKeyDown={onKeyDown}
+    >
       <header className="inspector-head">
-        <div className="inspector-title">
-          <h2>{node.label}</h2>
-          <div className="inspector-identity">
-            <ShapeMark kind={node.kind} />
-            <span>{kindLabel(node.kind)}</span>
-            {node.isEntry ? <span className="status-pill on">entry</span> : null}
-            {role ? <span className="status-pill">{role}</span> : null}
-          </div>
+        <div className="inspector-head-row">
+          <h2>Inspector</h2>
+          <CloseButton onToggle={onToggle} />
         </div>
-        <button type="button" className="inspector-hide" onClick={onToggle} aria-expanded={true}>Hide inspector</button>
       </header>
-      <div className="inspector-location">
-        <p className="path" title={node.path}>{place}</p>
-        <div className="inspector-location-actions">
-          {node.resourcePath ? (
-            <button type="button" className="inspector-link" onClick={() => vscode.postMessage({ type: "openFile", nodeId: node.id, target: "resource" })}>
-              Open referenced resource
-            </button>
-          ) : null}
-          <button type="button" className="inspector-link" onClick={() => vscode.postMessage({ type: "openFile", nodeId: node.id })}>
-            {node.source ? "Open instruction" : "Open file"}
-          </button>
-        </div>
+      <div className="inspector-empty">
+        <p className="inspector-empty-title">No step selected</p>
+        <p className="inspector-empty-copy">
+          Select a step in Flow or a file in Catalog to read its instructions and jump to the source line.
+        </p>
       </div>
-      <p className="inspector-caption">{inspectorCaption(node)}</p>
-      {content?.nodeId === node.id && content.notice ? <p role="status" className="callout">{content.notice}</p> : null}
-      {node.summary ? <p className="summary">{node.summary}</p> : null}
-      <LinkRow title="From" links={inspectorLinks(edges, nodes, node.id, "in")} onSelectNode={onSelectNode} />
-      <LinkRow title="Next" links={inspectorLinks(edges, nodes, node.id, "out")} onSelectNode={onSelectNode} />
-      <Uses node={node} onSelectNode={onSelectNode} />
-      <Source node={node} text={text} wrapper={wrapper} />
-    </section>
+    </aside>
   );
 }
 
-function LinkRow({
-  title,
-  links,
-  onSelectNode,
-}: {
-  title: string;
-  links: InspectorLink[];
-  onSelectNode: (id: string) => void;
-}): ReactElement | null {
-  if (links.length === 0) {
-    return null;
-  }
-  return (
-    <div className="inspector-links">
-      <p className="hint">{title}</p>
-      <div className="uses">
-        {links.map((link) => (
-          <button key={link.id} type="button" className="chip chip-link" onClick={() => onSelectNode(link.id)}>
-            {link.label}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function Uses({ node, onSelectNode }: { node: SkillNode; onSelectNode: (id: string) => void }): ReactElement | null {
-  if (node.uses.length === 0) {
-    return null;
-  }
-  return (
-    <div className="uses">
-      {node.uses.map((chip) => (
-        <button
-          key={chip.label}
-          type="button"
-          className={`chip ${chip.targetId ? "chip-link" : ""}`}
-          disabled={!chip.targetId}
-          onClick={() => {
-            if (chip.targetId) {
-              onSelectNode(chip.targetId);
-            }
-          }}
-        >
-          {chip.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function Source({
+function InspectorHeader({
   node,
-  text,
-  wrapper,
+  onToggle,
 }: {
   node: SkillNode;
-  text: string;
-  wrapper: FileContentPayload["wrapper"];
+  onToggle: () => void;
 }): ReactElement {
-  const openWrapper = () => vscode.postMessage({ type: "openFile", nodeId: node.id, target: "wrapper" });
-  if (!wrapper) {
-    return <div className="md"><Markdown>{text}</Markdown></div>;
-  }
+  const place = [inspectorPlace(node.path), sourceLines(node.source)]
+    .filter((part) => part.length > 0)
+    .join(" · ");
+  const role = inspectorRole(node);
+  const resourceName = resourceBasename(node.resourcePath);
+  const openInstruction = (): void => {
+    vscode.postMessage({ type: "openFile", nodeId: node.id });
+  };
+  const openResource = (): void => {
+    vscode.postMessage({ type: "openFile", nodeId: node.id, target: "resource" });
+  };
   return (
-    <div className="block-view">
-      <pre className="dim" onDoubleClick={openWrapper}>{wrapper.prefix}</pre>
-      <div className="md"><Markdown>{text}</Markdown></div>
-      <pre className="dim" onDoubleClick={openWrapper}>{wrapper.suffix}</pre>
-    </div>
+    <header className="inspector-head">
+      <div className="inspector-head-row">
+        <div className="inspector-title">
+          <ShapeMark kind={node.kind} />
+          <h2>{node.label}</h2>
+        </div>
+        <CloseButton onToggle={onToggle} />
+      </div>
+      <div className="inspector-meta">
+        <span className={`inspector-kind ${kindClass(node.kind)}`}>{kindLabel(node.kind)}</span>
+        {node.isEntry ? <span className="status-pill on">start</span> : null}
+        {role ? <span className="status-pill">{role}</span> : null}
+        <span className="inspector-path" title={node.path}>{place}</span>
+      </div>
+      <div className="inspector-actions">
+        <button type="button" className="inspector-primary-btn" onClick={openInstruction}>
+          <OpenIcon />
+          <span>{node.source ? "Open instruction" : "Open file"}</span>
+        </button>
+        {node.resourcePath ? (
+          <button
+            type="button"
+            className="inspector-secondary-btn"
+            title={resourceName ? `Open ${resourceName} (${node.resourcePath})` : node.resourcePath}
+            onClick={openResource}
+          >
+            <OpenIcon />
+            <span>Open referenced resource</span>
+          </button>
+        ) : null}
+      </div>
+    </header>
+  );
+}
+
+export function Inspector(props: InspectorProps): ReactElement | null {
+  if (!props.open) {
+    return null;
+  }
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      props.onToggle();
+    }
+  };
+  if (!props.node) {
+    return (
+      <EmptyInspector
+        dock={props.dock}
+        panelStyle={props.panelStyle}
+        onToggle={props.onToggle}
+        onKeyDown={onKeyDown}
+      />
+    );
+  }
+  const { node, content, edges, nodes, onSelectNode } = props;
+  const loaded = content?.nodeId === node.id;
+  const text = loaded ? content.text : "";
+  const wrapper = loaded ? content.wrapper : undefined;
+  const notice = loaded ? content.notice : undefined;
+  const summary = distinctSummary(node.summary, text);
+  const incoming = inspectorLinks(edges, nodes, node.id, "in");
+  const outgoing = inspectorLinks(edges, nodes, node.id, "out");
+  const openWrapper = (): void => {
+    vscode.postMessage({ type: "openFile", nodeId: node.id, target: "wrapper" });
+  };
+  return (
+    <aside
+      className={`inspector inspector-dock-${props.dock}`}
+      aria-label="Step inspector"
+      style={props.panelStyle}
+      onKeyDown={onKeyDown}
+    >
+      <InspectorHeader node={node} onToggle={props.onToggle} />
+      <div className="inspector-body">
+        {notice ? <p role="status" className="callout">{notice}</p> : null}
+        {summary ? <p className="inspector-summary">{summary}</p> : null}
+        <SourceCard
+          node={node}
+          loaded={loaded}
+          text={text}
+          wrapper={wrapper}
+          onOpenWrapper={openWrapper}
+        />
+        <ConnectionsSection
+          incoming={incoming}
+          outgoing={outgoing}
+          uses={node.uses}
+          onSelectNode={onSelectNode}
+        />
+      </div>
+    </aside>
   );
 }

@@ -123,14 +123,6 @@ export const temporaryExceptions = {
     "@typescript-eslint/restrict-template-expressions",
     "max-params",
   ],
-  // L7 Function 'Inspector' has too many lines (130). Maximum allowed is 60. L7 Function 'Inspector' has a complexity of 22. Maximum allowed is 10. L7 Missing return type on function.
-  "webview/Inspector.tsx": [
-    "@typescript-eslint/explicit-module-boundary-types",
-    "@typescript-eslint/no-confusing-void-expression",
-    "@typescript-eslint/restrict-template-expressions",
-    "complexity",
-    "max-lines-per-function",
-  ],
   // L7 Missing return type on function.
   "webview/Legend.tsx": [
     "@typescript-eslint/explicit-module-boundary-types",

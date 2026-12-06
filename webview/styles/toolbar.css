@@ -1,12 +1,8 @@
-.toolbar,
-.inspector-head {
+.toolbar {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-}
-
-.toolbar {
   position: relative;
   z-index: 4;
   padding: 14px 16px 12px;
@@ -14,8 +10,7 @@
   background: color-mix(in srgb, var(--elevated) 88%, transparent);
 }
 
-.toolbar h1,
-.inspector h2 {
+.toolbar h1 {
   margin: 0;
   font-size: 16px;
   font-weight: 650;
@@ -23,8 +18,6 @@
   overflow-wrap: anywhere;
 }
 
-.inspector-actions,
-.inspector-meta,
 .toolbar-stats,
 .view-tabs {
   display: flex;
@@ -240,7 +233,23 @@
   justify-content: flex-end;
 }
 
-.inspector-actions,
 .toolbar-stats {
   flex-wrap: wrap;
+}
+
+.inspector-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.inspector-toggle svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.inspector-toggle.active {
+  background: color-mix(in srgb, var(--accent) 20%, var(--fill));
+  border-color: var(--accent);
 }

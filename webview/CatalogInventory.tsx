@@ -9,13 +9,26 @@ import { useCatalogSearch } from "./useCatalogSearch";
 export type { InventoryCounts, InventoryGroup, InventoryGroupId } from "./inventoryGroups";
 export { groupInventory, inventoryCounts } from "./inventoryGroups";
 
+interface StatItem {
+  label: string;
+  count: number;
+}
+
 function InventoryStats({ counts }: { counts: ReturnType<typeof inventoryCounts> }): ReactElement {
+  const items: StatItem[] = [
+    { label: counts.agents === 1 ? "agent" : "agents", count: counts.agents },
+    { label: counts.scripts === 1 ? "script" : "scripts", count: counts.scripts },
+    { label: counts.references === 1 ? "ref" : "refs", count: counts.references },
+    { label: counts.handoffs === 1 ? "handoff" : "handoffs", count: counts.handoffs },
+  ];
   return (
     <div className="inventory-stats">
-      <span className="stat"><strong>{counts.agents}</strong>agents</span>
-      <span className="stat"><strong>{counts.scripts}</strong>scripts</span>
-      <span className="stat"><strong>{counts.references}</strong>refs</span>
-      <span className="stat"><strong>{counts.handoffs}</strong>handoffs</span>
+      {items.map((item) => (
+        <span key={item.label} className={item.count === 0 ? "inventory-stat is-zero" : "inventory-stat"}>
+          <strong>{item.count}</strong>
+          <span>{item.label}</span>
+        </span>
+      ))}
     </div>
   );
 }
