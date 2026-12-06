@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Skills sidebar row actions: **Copy Relative Path** and **Reveal Skill Folder** (hover inline icons and context menu). Paths match the tree description (`~.codex/skills/…` or workspace-relative).
+- Skills sidebar groups (Workspace / User / Plugins), filter box, multi-select copy/reveal, and **Reveal SKILL.md** (optional larger UX; separate commit).
 
 ### Changed
 
