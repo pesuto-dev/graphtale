@@ -8,7 +8,20 @@ export interface EncodePaths {
   outFile: string;
 }
 
-const GIF_FILTER = "fps=10,scale=800:-1:flags=lanczos";
+/** README gif width. Height follows the recorded window. A 1600×900 window becomes 800×450. */
+export const GIF_OUTPUT_WIDTH = 800;
+export const GIF_FPS = 10;
+
+export function gifScaleFilter(): string {
+  return `fps=${String(GIF_FPS)},scale=${String(GIF_OUTPUT_WIDTH)}:-1:flags=lanczos`;
+}
+
+export function gifOutputSize(windowWidth: number, windowHeight: number): { width: number; height: number } {
+  return {
+    width: GIF_OUTPUT_WIDTH,
+    height: Math.round((GIF_OUTPUT_WIDTH * windowHeight) / windowWidth),
+  };
+}
 
 export function ffmpegMissingMessage(): string {
   return "ffmpeg was not found on PATH. Install it and run npm run demo:gif again. On macOS: brew install ffmpeg.";
@@ -36,8 +49,9 @@ export function ffmpegProblem(result: Pick<SpawnSyncReturns<string>, "error" | "
 
 export function encodeGif(paths: EncodePaths): void {
   const palette = path.join(path.dirname(paths.rawVideo), "graphtale-demo-palette.png");
-  run("ffmpeg", ["-y", "-i", paths.rawVideo, "-vf", `${GIF_FILTER},palettegen=max_colors=96:stats_mode=diff`, "-update", "1", palette]);
-  run("ffmpeg", ["-y", "-i", paths.rawVideo, "-i", palette, "-lavfi", paletteUse(GIF_FILTER), paths.outFile]);
+  const filter = gifScaleFilter();
+  run("ffmpeg", ["-y", "-i", paths.rawVideo, "-vf", `${filter},palettegen=max_colors=96:stats_mode=diff`, "-update", "1", palette]);
+  run("ffmpeg", ["-y", "-i", paths.rawVideo, "-i", palette, "-lavfi", paletteUse(filter), paths.outFile]);
 }
 
 export function assertGif(file: string): void {

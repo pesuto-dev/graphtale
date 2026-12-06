@@ -2,6 +2,7 @@ import type { Frame, Locator, Page } from "playwright";
 import { chromium } from "playwright";
 import { commandChord } from "./captureConfig";
 import type { WindowBounds } from "./captureWindow";
+import { FLOW_MIN_WIDTH, FLOW_TARGET_WIDTH, flowTooNarrowMessage, flowWidthLog, sashShiftPx } from "./demoLayout";
 import { pointerCenter } from "./demoClip";
 import type { DemoPlan } from "./demoWorkspace";
 
@@ -24,6 +25,7 @@ export async function prepareWorkbench(page: Page): Promise<void> {
   await page.locator(".monaco-workbench").waitFor({ timeout: 30_000 });
   await dismissSignIn(page);
   await warmCommand(page);
+  await closeChrome(page);
   await runPalette(page, "Close All Editors", "Close All Editors", false);
   await dismissPalette(page);
 }
@@ -40,8 +42,8 @@ export async function fitWorkbenchWindow(page: Page, size: { width: number; heig
 /** Opens Flow, shows the diagnosis strip and From/Next, then jumps to the source line. */
 export async function playDemo(page: Page, plan: DemoPlan): Promise<void> {
   await openSkillFile(page);
-  await hideSidebar(page);
   const frame = await openFlow(page);
+  await widenFlow(page, frame);
   await showFlow(frame, plan);
   await showConnections(page, frame, plan);
   await jumpToSource(page, frame);
@@ -108,16 +110,51 @@ async function openSkillFile(page: Page): Promise<void> {
   await sleep(HOLD_EDITOR_MS);
 }
 
-async function hideSidebar(page: Page): Promise<void> {
-  const explorer = page.getByRole("treeitem", { name: ".cursor" });
-  if (await explorer.count() === 0) return;
-  await page.keyboard.press(commandChord(process.platform, "sidebar"));
-  await sleep(250);
+async function closeChrome(page: Page): Promise<void> {
+  await runPalette(page, "Close Primary Side Bar", "Close Primary Side Bar", false);
+  await dismissPalette(page);
+  await closePanelWhenOpen(page);
+}
+
+async function closePanelWhenOpen(page: Page): Promise<void> {
+  const box = await page.locator(".part.panel").boundingBox();
+  if (!box || box.height < 40) return;
+  await runPalette(page, "Toggle Panel Visibility", "Toggle Panel Visibility", false);
+  await dismissPalette(page);
 }
 
 async function openFlow(page: Page): Promise<Frame> {
   await runPalette(page, "Agent Skill Flow", "Graphtale: Open Agent Skill Flow", true);
   return flowFrame(page);
+}
+
+async function widenFlow(page: Page, frame: Frame): Promise<void> {
+  const shift = sashShiftPx(await flowInnerWidth(frame), FLOW_TARGET_WIDTH);
+  if (shift > 0) await dragEditorSash(page, shift);
+  const width = await flowInnerWidth(frame);
+  console.log(flowWidthLog(width));
+  if (width < FLOW_MIN_WIDTH) throw new Error(flowTooNarrowMessage(width));
+}
+
+async function dragEditorSash(page: Page, shiftPx: number): Promise<void> {
+  const sash = page.locator(".part.editor .monaco-sash.vertical").last();
+  const box = await sash.boundingBox();
+  if (!box) throw new Error("The editor split was not visible, so Flow could not be widened.");
+  const y = Math.round(box.y + box.height / 2);
+  const start = Math.round(box.x + box.width / 2);
+  await page.mouse.move(start, y);
+  await page.mouse.down();
+  await page.mouse.move(start - shiftPx, y, { steps: 12 });
+  await page.mouse.up();
+  await sleep(200);
+}
+
+async function flowInnerWidth(frame: Frame): Promise<number> {
+  const width = await frame.evaluate(() => window.innerWidth);
+  if (typeof width !== "number" || !Number.isFinite(width)) {
+    throw new Error("Flow did not report its width.");
+  }
+  return width;
 }
 
 async function showFlow(frame: Frame, plan: DemoPlan): Promise<void> {

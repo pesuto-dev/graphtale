@@ -32,12 +32,12 @@ describe("readDemoArgs", () => {
 });
 
 describe("demoGifConfig", () => {
-  it("selects the mermaid skill and a fixed 1280 by 800 twelve second clip", () => {
+  it("selects the mermaid skill and a fixed 1600 by 900 twelve second clip", () => {
     const config = demoGifConfig(["--mermaid"], {});
     expect(config.kind).toBe("mermaid");
     expect(config.durationMs).toBe(12_000);
-    expect(config.width).toBe(1280);
-    expect(config.height).toBe(800);
+    expect(config.width).toBe(1600);
+    expect(config.height).toBe(900);
     expect(config.dryRun).toBe(false);
   });
 });
