@@ -65,6 +65,13 @@ export function viewHint(input: Pick<AppViewInput, "stale" | "view" | "compact">
   return "Supported instruction structure, linked to its source. Dashed edges show inferred or unresolved relationships.";
 }
 
+/** The diagnosis strip already says what the dashed lines mean, so the toolbar hint steps aside. */
+function shownHint(input: AppViewInput): string {
+  const hint = viewHint(input);
+  const stripOwnsTheLine = input.view === "flow" && !input.compact && !input.stale && input.diagnosis.confidence !== "high";
+  return stripOwnsTheLine ? "" : hint;
+}
+
 export function deriveAppView(input: AppViewInput): AppViewModel {
   const display = input.view === "flow" ? input.procedure : input.graph;
   const flow = flowFor(input, display);
@@ -77,7 +84,7 @@ export function deriveAppView(input: AppViewInput): AppViewModel {
     gateCount: countKind(display.nodes, "gate"),
     scriptCount: countKind(display.nodes, "script"),
     inventoryCount: input.view === "flow" && input.compact ? flow.nodes.length : display.nodes.length,
-    hint: viewHint(input),
+    hint: shownHint(input),
     warnings: [...new Set([...(input.graph.warnings ?? []), ...(input.procedure.warnings ?? [])])],
   };
 }

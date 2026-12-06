@@ -1,7 +1,7 @@
 .go-to-step {
-  --go-to-step-basis: 180px;
-  --go-to-step-min: 160px;
-  --go-to-step-max: 240px;
+  --go-to-step-basis: 184px;
+  --go-to-step-min: 150px;
+  --go-to-step-max: 220px;
   --go-to-step-list-offset: 4px;
   --go-to-step-list-pad: 4px;
   --go-to-step-list-radius: 8px;
@@ -16,7 +16,6 @@
   --go-to-step-number-size: 11px;
   --go-to-step-status-size: 11px;
   --go-to-step-border-width: 1px;
-  --go-to-step-status-min-height: 1em;
 
   position: relative;
   flex: 1 1 var(--go-to-step-basis);
@@ -51,6 +50,7 @@
   gap: var(--go-to-step-option-gap);
   align-items: baseline;
   text-align: left;
+  font-size: 12px;
   background: transparent;
   border: var(--go-to-step-border-width) solid transparent;
   border-radius: var(--go-to-step-option-radius);
@@ -71,10 +71,22 @@
 }
 
 .go-to-step-status {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 4;
   margin: 0;
-  min-height: var(--go-to-step-status-min-height);
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--elevated);
+  box-shadow: var(--go-to-step-shadow);
   font-size: var(--go-to-step-status-size);
   color: var(--muted);
+  white-space: nowrap;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .go-to-step-status:empty {

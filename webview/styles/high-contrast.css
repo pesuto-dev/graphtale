@@ -78,11 +78,22 @@ body.vscode-high-contrast-light .skill-node-meta .agent-badge {
     color: CanvasText;
     border: 1px solid CanvasText;
   }
+
+  .inspector-primary-btn {
+    background: Highlight;
+    color: HighlightText;
+    border: 1px solid CanvasText;
+  }
+
+  .inspector-sash::after {
+    background: CanvasText;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .skill-node,
-  .skill-node:hover {
+  .skill-node:hover,
+  .inspector-sash::after {
     transition: none;
     transform: none;
   }
@@ -108,17 +119,5 @@ body.vscode-high-contrast-light .skill-node-meta .agent-badge {
     flex-direction: column;
     max-height: 240px;
     overflow: auto;
-  }
-
-  .inspector-head {
-    flex-direction: column;
-  }
-
-  .app {
-    grid-template-rows: auto minmax(150px, 1fr) minmax(100px, 30%);
-  }
-
-  .inspector.collapsed .hint {
-    display: none;
   }
 }

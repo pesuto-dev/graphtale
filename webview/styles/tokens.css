@@ -50,19 +50,42 @@ button.active {
 }
 
 .app {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) minmax(220px, 34%);
+  display: flex;
+  flex-direction: column;
   height: 100%;
   min-width: 0;
+  overflow: hidden;
 }
 
 .app > * {
   min-width: 0;
 }
 
-/* Browser preview: more room for the graph, less for the inspector. */
-html.preview-harness .app {
-  grid-template-rows: auto minmax(0, 1fr) minmax(140px, 22%);
+.workspace {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+}
+
+.workspace-side {
+  flex-direction: row;
+}
+
+.workspace-bottom {
+  flex-direction: column;
+}
+
+.workspace.is-resizing {
+  user-select: none;
+}
+
+.workspace.is-resizing.workspace-side {
+  cursor: col-resize;
+}
+
+.workspace.is-resizing.workspace-bottom {
+  cursor: row-resize;
 }
 
 .hint,
@@ -75,13 +98,16 @@ html.preview-harness .app {
 }
 
 .main {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
+  flex: 1 1 auto;
   min-height: 0;
+  min-width: 0;
 }
 
-.main.main-procedure {
-  grid-template-columns: minmax(0, 1fr);
+.main-procedure {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
 }
 
 /* Flex (not 3-row grid): diagnosis banner is optional. With
@@ -178,20 +204,22 @@ html.preview-harness .app {
   display: block;
 }
 
-.app.inspector-closed,
-html.preview-harness .app.inspector-closed {
-  grid-template-rows: auto minmax(0, 1fr) auto;
-}
-
 button:focus-visible,
 summary:focus-visible,
+[role="separator"]:focus-visible,
 .react-flow__node:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
-.main-procedure {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }

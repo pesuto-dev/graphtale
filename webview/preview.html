@@ -8,8 +8,27 @@
       // Must run before any module that calls acquireVsCodeApi().
       (function () {
         var pending = [];
+        var previewGraph = null;
         globalThis.__previewMessages = [];
         var handler = null;
+        function findPreviewNode(nodeId) {
+          if (!previewGraph) {
+            return null;
+          }
+          var lists = [
+            previewGraph.procedure && previewGraph.procedure.nodes,
+            previewGraph.graph && previewGraph.graph.nodes,
+          ];
+          for (var i = 0; i < lists.length; i += 1) {
+            var nodes = lists[i] || [];
+            for (var j = 0; j < nodes.length; j += 1) {
+              if (nodes[j].id === nodeId) {
+                return nodes[j];
+              }
+            }
+          }
+          return null;
+        }
         function deliver(data) {
           var event = new MessageEvent("message", { data: data });
           if (handler) {
@@ -27,17 +46,21 @@
               }
               if (message.type === "ready" || message.type === "refresh") {
                 import("./preview-data.json").then(function (mod) {
-                  deliver(mod.default || mod);
+                  previewGraph = mod.default || mod;
+                  deliver(previewGraph);
                 });
               }
               if (message.type === "selectNode") {
+                var found = findPreviewNode(message.nodeId);
+                var body = (found && (found.excerpt || found.summary)) ||
+                  ("Preview harness: open a real skill in the extension to read files.\n\nSelected: " +
+                    message.nodeId);
                 deliver({
                   type: "fileContent",
                   payload: {
                     nodeId: message.nodeId,
-                    path: "(preview)",
-                    text: "Preview harness: open a real skill in the extension to edit files.\n\nSelected: " +
-                      message.nodeId,
+                    path: (found && found.path) || "(preview)",
+                    text: body,
                   },
                 });
               }

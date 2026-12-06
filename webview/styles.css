@@ -1,5 +1,6 @@
 @import url("./styles/tokens.css");
 @import url("./styles/toolbar.css");
+@import url("./styles/banners.css");
 @import url("./styles/search-field.css");
 @import url("./styles/go-to-step.css");
 @import url("./styles/inventory.css");
@@ -13,4 +14,5 @@
 @import url("./styles/edges.css");
 @import url("./styles/graph-controls.css");
 @import url("./styles/inspector.css");
+@import url("./styles/inspector-content.css");
 @import url("./styles/high-contrast.css");
