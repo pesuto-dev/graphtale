@@ -36,21 +36,16 @@ export interface Recording {
   stderr: () => string;
 }
 
-const WINDOW_LIST_SCRIPT = `
+/** Dumps CGWindowListCopyWindowInfo. Bounds and layer filtering stay in parseWindowList. */
+export const WINDOW_LIST_SCRIPT = `
 ObjC.import("CoreGraphics");
 const options = $.kCGWindowListOptionOnScreenOnly | $.kCGWindowListExcludeDesktopElements;
 const info = $.CGWindowListCopyWindowInfo(options, 0);
-const list = ObjC.deepUnwrap(info);
-const rows = list.filter((window) => window.kCGWindowLayer === 0).map((window) => ({
-  id: window.kCGWindowNumber,
-  x: window.kCGWindowBounds.X,
-  y: window.kCGWindowBounds.Y,
-  width: window.kCGWindowBounds.Width,
-  height: window.kCGWindowBounds.Height,
-  owner: window.kCGWindowOwnerName || "",
-  title: window.kCGWindowName || "",
-}));
-JSON.stringify(rows);
+const list = ObjC.deepUnwrap(ObjC.castRefToObject(info)) || [];
+if (!Array.isArray(list)) {
+  throw new Error("CGWindowListCopyWindowInfo did not unwrap to an array");
+}
+JSON.stringify(list);
 `;
 
 export function evenSpan(value: number): number {
@@ -96,15 +91,10 @@ export function avfoundationArgs(deviceIndex: number, bounds: WindowBounds, outF
 }
 
 export function parseWindowList(stdout: string): ListedWindow[] {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(stdout);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "invalid JSON";
-    throw new Error(`Could not read the macOS window list: ${message}`, { cause: error });
-  }
+  const parsed = jsonValue(stdout);
+  if (parsed === null) return [];
   if (!Array.isArray(parsed)) throw new Error("macOS window list was not a JSON array");
-  return parsed.map(listedWindow);
+  return parsed.flatMap(normalizeWindow);
 }
 
 export function chooseMacWindow(windows: readonly ListedWindow[], titleNeedle: string): MacWindowChoice {
@@ -249,35 +239,62 @@ function commandExists(command: string): boolean {
   return result.status === 0;
 }
 
-function listedWindow(value: unknown): ListedWindow {
-  if (!isRecord(value)) throw new Error("macOS window list contained a non-object");
-  return {
-    id: requiredNumber(value, "id"),
-    x: requiredNumber(value, "x"),
-    y: requiredNumber(value, "y"),
-    width: requiredNumber(value, "width"),
-    height: requiredNumber(value, "height"),
-    owner: requiredString(value, "owner"),
-    title: requiredString(value, "title"),
-  };
+function jsonValue(stdout: string): unknown {
+  try {
+    return JSON.parse(stdout);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "invalid JSON";
+    throw new Error(`Could not read the macOS window list: ${message}`, { cause: error });
+  }
+}
+
+function normalizeWindow(value: unknown): ListedWindow[] {
+  if (!isRecord(value) || skippedLayer(value.kCGWindowLayer)) return [];
+  const id = finiteNumber(value.kCGWindowNumber);
+  const bounds = boundsFromRaw(value.kCGWindowBounds);
+  if (id === undefined || !bounds) return [];
+  return [{
+    id,
+    x: bounds.x,
+    y: bounds.y,
+    width: bounds.width,
+    height: bounds.height,
+    owner: textField(value.kCGWindowOwnerName),
+    title: textField(value.kCGWindowName),
+  }];
+}
+
+function boundsFromRaw(value: unknown): WindowBounds | undefined {
+  if (!isRecord(value)) return undefined;
+  const x = requiredBound(value, "X");
+  const y = requiredBound(value, "Y");
+  const width = requiredBound(value, "Width");
+  const height = requiredBound(value, "Height");
+  return { x, y, width, height };
+}
+
+function requiredBound(record: Record<string, unknown>, key: string): number {
+  const value = finiteNumber(record[key]);
+  if (value === undefined) throw new Error(`macOS window bounds are missing a numeric ${key}`);
+  return value;
+}
+
+function skippedLayer(value: unknown): boolean {
+  const layer = finiteNumber(value);
+  return layer !== undefined && layer !== 0;
+}
+
+function finiteNumber(value: unknown): number | undefined {
+  if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
+  return value;
+}
+
+function textField(value: unknown): string {
+  return typeof value === "string" ? value : "";
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-function requiredNumber(record: Record<string, unknown>, key: string): number {
-  const value = record[key];
-  if (typeof value !== "number" || !Number.isFinite(value)) {
-    throw new Error(`macOS window list is missing a numeric ${key}`);
-  }
-  return value;
-}
-
-function requiredString(record: Record<string, unknown>, key: string): string {
-  const value = record[key];
-  if (typeof value !== "string") throw new Error(`macOS window list is missing ${key}`);
-  return value;
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function deniedText(stderr: string): boolean {

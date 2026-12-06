@@ -9,6 +9,7 @@ import {
   recorderCommand,
   recordingFailure,
   screencaptureArgs,
+  WINDOW_LIST_SCRIPT,
   x11grabArgs,
   type ListedWindow,
 } from "./captureWindow";
@@ -73,13 +74,50 @@ describe("chooseMacWindow", () => {
   });
 });
 
+const rawWindow = {
+  kCGWindowNumber: 42,
+  kCGWindowLayer: 0,
+  kCGWindowOwnerName: "Code",
+  kCGWindowName: "SKILL.md — graphtale-demo-ws",
+  kCGWindowBounds: { X: 40, Y: 48, Width: 1280, Height: 800 },
+};
+
 describe("parseWindowList", () => {
-  it("reads a JSON window list", () => {
-    expect(parseWindowList(JSON.stringify([codeWindow]))).toEqual([codeWindow]);
+  it("reads bounds from a CG window object and drops other layers", () => {
+    const menu = { ...rawWindow, kCGWindowNumber: 7, kCGWindowLayer: 3, kCGWindowName: "Menu" };
+    expect(parseWindowList(JSON.stringify([rawWindow, menu]))).toEqual([{
+      id: 42,
+      x: 40,
+      y: 48,
+      width: 1280,
+      height: 800,
+      owner: "Code",
+      title: "SKILL.md — graphtale-demo-ws",
+    }]);
+  });
+
+  it("accepts an empty list", () => {
+    expect(parseWindowList("[]")).toEqual([]);
+  });
+
+  it("treats null as no windows", () => {
+    expect(parseWindowList("null")).toEqual([]);
+  });
+
+  it("rejects a JSON value that is not an array", () => {
+    expect(() => parseWindowList("{}")).toThrow(/not a JSON array/);
   });
 
   it("rejects a broken list", () => {
     expect(() => parseWindowList("nope")).toThrow(/window list/);
+  });
+});
+
+describe("WINDOW_LIST_SCRIPT", () => {
+  it("unwraps the CFArray before using it and leaves filtering to the parser", () => {
+    expect(WINDOW_LIST_SCRIPT).toContain("ObjC.deepUnwrap(ObjC.castRefToObject(info)) || []");
+    expect(WINDOW_LIST_SCRIPT).toContain("if (!Array.isArray(list))");
+    expect(WINDOW_LIST_SCRIPT).not.toContain(".filter");
   });
 });
 
