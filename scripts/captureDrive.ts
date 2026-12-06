@@ -2,8 +2,8 @@ import type { Frame, Locator, Page } from "playwright";
 import { chromium } from "playwright";
 import { commandChord } from "./captureConfig";
 import type { WindowBounds } from "./captureWindow";
-import { FLOW_MIN_WIDTH, FLOW_TARGET_WIDTH, flowTooNarrowMessage, flowWidthLog, sashShiftPx } from "./demoLayout";
 import { pointerCenter } from "./demoClip";
+import { EDITOR_LAYOUT_PRESS, FLOW_MIN_WIDTH, flowTooNarrowMessage, flowWidthLog } from "./demoLayout";
 import type { DemoPlan } from "./demoWorkspace";
 
 const HOLD_EDITOR_MS = 700;
@@ -129,24 +129,11 @@ async function openFlow(page: Page): Promise<Frame> {
 }
 
 async function widenFlow(page: Page, frame: Frame): Promise<void> {
-  const shift = sashShiftPx(await flowInnerWidth(frame), FLOW_TARGET_WIDTH);
-  if (shift > 0) await dragEditorSash(page, shift);
-  const width = await flowInnerWidth(frame);
+  await page.keyboard.press(EDITOR_LAYOUT_PRESS);
+  const current = frame.isDetached() ? await flowFrame(page) : frame;
+  const width = await flowInnerWidth(current);
   console.log(flowWidthLog(width));
   if (width < FLOW_MIN_WIDTH) throw new Error(flowTooNarrowMessage(width));
-}
-
-async function dragEditorSash(page: Page, shiftPx: number): Promise<void> {
-  const sash = page.locator(".part.editor .monaco-sash.vertical").last();
-  const box = await sash.boundingBox();
-  if (!box) throw new Error("The editor split was not visible, so Flow could not be widened.");
-  const y = Math.round(box.y + box.height / 2);
-  const start = Math.round(box.x + box.width / 2);
-  await page.mouse.move(start, y);
-  await page.mouse.down();
-  await page.mouse.move(start - shiftPx, y, { steps: 12 });
-  await page.mouse.up();
-  await sleep(200);
 }
 
 async function flowInnerWidth(frame: Frame): Promise<number> {

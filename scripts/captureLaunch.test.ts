@@ -42,8 +42,13 @@ describe("writeUserSettings", () => {
     const settings = fs.readFileSync(path.join(dir, "User", "settings.json"), "utf8");
     expect(settings).toContain("\"security.workspace.trust.enabled\": false");
     expect(settings).toContain("\"editor.minimap.enabled\": false");
+    expect(settings).toContain("\"editor.fontSize\": 13");
     expect(settings).toContain("\"workbench.activityBar.location\": \"hidden\"");
     expect(settings).toContain("\"workbench.panel.opensMaximized\": \"never\"");
+    const bindings = fs.readFileSync(path.join(dir, "User", "keybindings.json"), "utf8");
+    expect(bindings).toContain("\"command\": \"vscode.setEditorLayout\"");
+    expect(bindings).toContain("\"size\": 0.35");
+    expect(bindings).toContain("\"size\": 0.65");
     fs.rmSync(dir, { recursive: true, force: true });
   });
 });

@@ -4,6 +4,7 @@ import * as http from "node:http";
 import * as path from "node:path";
 import { downloadAndUnzipVSCode } from "@vscode/test-electron";
 import { DEMO_LAUNCH_TIMEOUT_MS } from "./captureConfig";
+import { EDITOR_LAYOUT_KEY, editorLayoutArg } from "./demoLayout";
 
 export interface LaunchPaths {
   workspaceDir: string;
@@ -28,6 +29,7 @@ const USER_SETTINGS = {
   "telemetry.telemetryLevel": "off",
   "workbench.colorTheme": "Default Dark Modern",
   "editor.minimap.enabled": false,
+  "editor.fontSize": 13,
   "workbench.activityBar.location": "hidden",
   "workbench.panel.opensMaximized": "never",
   "workbench.tips.enabled": false,
@@ -64,6 +66,8 @@ export function writeUserSettings(userDataDir: string): void {
   const dir = path.join(userDataDir, "User");
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, "settings.json"), `${JSON.stringify(USER_SETTINGS, null, 2)}\n`, "utf8");
+  const binding = { key: EDITOR_LAYOUT_KEY, command: "vscode.setEditorLayout", args: editorLayoutArg() };
+  fs.writeFileSync(path.join(dir, "keybindings.json"), `${JSON.stringify([binding], null, 2)}\n`, "utf8");
 }
 
 export function workbenchEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {

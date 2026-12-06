@@ -1,14 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { FLOW_MIN_WIDTH, FLOW_TARGET_WIDTH, flowTooNarrowMessage, sashShiftPx } from "./demoLayout";
+import { DEMO_WIDTH } from "./captureConfig";
+import {
+  EDITOR_LAYOUT_KEY,
+  FLOW_GROUP_RATIO,
+  FLOW_MIN_WIDTH,
+  SKILL_GROUP_RATIO,
+  editorLayoutArg,
+  flowPaneWidth,
+  flowTooNarrowMessage,
+} from "./demoLayout";
 
-describe("sashShiftPx", () => {
-  it("does not move a pane that is already wide enough", () => {
-    expect(sashShiftPx(FLOW_TARGET_WIDTH, FLOW_TARGET_WIDTH)).toBe(0);
-    expect(sashShiftPx(1100, FLOW_TARGET_WIDTH)).toBe(0);
+describe("editorLayoutArg", () => {
+  it("places SKILL.md at 35% and Flow at 65%, side by side", () => {
+    expect(SKILL_GROUP_RATIO + FLOW_GROUP_RATIO).toBe(1);
+    expect(editorLayoutArg()).toEqual({
+      orientation: 0,
+      groups: [{ size: 0.35 }, { size: 0.65 }],
+    });
+    expect(EDITOR_LAYOUT_KEY).toBe("ctrl+alt+shift+l");
   });
+});
 
-  it("asks for the pixels Flow still needs", () => {
-    expect(sashShiftPx(640, FLOW_TARGET_WIDTH)).toBe(260);
+describe("flowPaneWidth", () => {
+  it("gives Flow 1040px in the 1600px demo window", () => {
+    expect(flowPaneWidth(DEMO_WIDTH)).toBe(1040);
+    expect(flowPaneWidth(DEMO_WIDTH)).toBeGreaterThan(FLOW_MIN_WIDTH);
   });
 });
 
