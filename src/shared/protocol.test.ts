@@ -65,7 +65,7 @@ describe("diagnosis copy", () => {
     const prompt = buildFixPrompt("thin", "Found workflow.md but could not parse ordered steps.");
     expect(prompt).toContain("thin");
     expect(prompt).toMatch(/Do not change what the skill does/);
-    expect(prompt).toMatch(/numbered headings or a P\/N ASCII graph/);
+    expect(prompt).toMatch(/standard Mermaid `flowchart TD` block/);
   });
 });
 
@@ -75,7 +75,7 @@ describe("withFixContext", () => {
 
   it("names the skill file before the options", () => {
     const result = withFixContext(prompt, { skillFile: "/repo/skills/demo/SKILL.md", languagesFile, languages: [] });
-    expect(result.indexOf("Skill file: /repo/skills/demo/SKILL.md")).toBeLessThan(result.indexOf("A) Repair the skill"));
+    expect(result.indexOf("Skill file: /repo/skills/demo/SKILL.md")).toBeLessThan(result.indexOf("A) Clarify the skill"));
     expect(result).toContain(`${languagesFile} (not created yet)`);
     expect(result).not.toMatch(/installed copy/);
   });

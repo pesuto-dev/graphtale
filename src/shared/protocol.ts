@@ -202,7 +202,7 @@ export function emptyDiagnosis(skillName = "skill"): ProcedureDiagnosis {
       "No supported step structure was detected. The instructions may use prose or syntax this parser does not recognize.",
     fixPrompt: buildFixPrompt(
       skillName,
-      "No numbered steps, P/N workflow graph, Instructions/First Steps section, or workflow.md flow was found.",
+      "No Mermaid flowchart, numbered steps, checklist, Step/Phase headings, or workflow.md flow was found.",
     ),
   };
 }
@@ -238,10 +238,11 @@ export function diagnosisNeededWhen(confidence: ProcedureConfidence): string {
   }
 }
 
-/** English section headings whose numbered list or numbered sub-headings become Flow steps. */
+/** English section headings whose numbered list, checklist, or numbered sub-headings become Flow steps. */
 export const STEP_SECTION_HEADINGS = [
   "Workflow", "First Steps", "Procedure", "Bootstrap", "How it runs",
   "Operations", "Instructions", "Usage", "Steps", "Getting started",
+  "Process", "Execution", "Checklist",
 ] as const;
 
 /** English section headings Flow skips. */
@@ -255,34 +256,30 @@ const FIX_INTRO_END = "Do not change what the skill does. Do not invent new work
 
 /** How Flow reads order; the repairing model cannot open Graphtale's source, so the prompt states it. */
 const READ_RULES = [
-  "How Graphtale reads order (the full standard is docs/skill-standard.md in the Graphtale repository):",
-  "- A step heading must start with a recognized name. \"Workflow: gate\" works; \"Gate workflow\" does not.",
-  "- A numbered step in SKILL.md whose text contains one of these whole words gets no edge in or out: if, otherwise, unless, parallel, concurrently, alternatively, choose one, one of, go to, skip, repeat, until. Do not reword it to get edges: that changes the skill. Put the condition on an arrow label in references/workflow.md instead.",
-  "- Separate numbered lists are not connected to each other. State how they connect in references/workflow.md.",
+  "How Graphtale reads order (follows agentskills.io + standard Markdown & Mermaid; see docs/skill-standard.md):",
+  "- A step section heading starts or ends with a recognized name (for example \"Workflow\", \"Execution Workflow\", \"Process\", or \"Checklist\").",
+  "- Numbered lists (`1.`), checklists (`- [ ]`), and numbered or `Step 1:` / `Phase 1:` headings become linear Flow steps.",
+  "- A numbered or checklist step whose text contains one of these whole words gets no edge into or out of it: if, otherwise, unless, parallel, concurrently, alternatively, choose one, one of, go to, skip, repeat, until. Do not reword it to get edges: that changes the skill. Add a standard Mermaid `flowchart TD` block with labelled arrows instead.",
+  "- Separate step lists are not connected to each other. State how they connect in a Mermaid `flowchart TD` block.",
   "- If the skill has no implied order (a reference, a mode, or a router whose routes are independent), say so and change nothing.",
 ];
 
 const OPTIONS = [
-  "A) Repair the skill (default). Add ONE of these, using only steps already implied by the existing text:",
-  "   1) In SKILL.md, a numbered section under one of the headings above, for example:",
+  "A) Clarify the skill using standard Markdown or Mermaid (default). Add ONE of these, using only steps already implied by the existing text:",
+  "   1) In SKILL.md, a numbered list (`1.`) or checklist (`- [ ]`) under one of the headings above, for example:",
   "      ## Workflow",
   "      1. …",
   "      2. …",
-  "   2) Or references/workflow.md with numbered headings or a P/N ASCII graph (rows plus a Connections block), linked from SKILL.md, naming scripts and agents the skill already uses. Use the P/N graph when steps are conditional or lists must connect, for example:",
+  "   2) Or a standard Mermaid `flowchart TD` block in SKILL.md (works on GitHub, VS Code, Cursor, and for agents) when steps are conditional or multiple lists connect, for example:",
+  "      ```mermaid",
+  "      flowchart TD",
+  "        S1[\"Pick lane\"] --> |new art| S2[\"Write handoff\"]",
+  "        S1 --> |sources ready| S3[\"Run scripts/bake.mjs\"]",
+  "        S2 --> S3",
   "      ```",
-  "      P   pick lane          this loop",
-  "      N1  write handoff      this loop",
-  "      N2  run bake           scripts/bake.mjs",
-  "      ```",
-  "      ## Connections",
-  "      ```text",
-  "      P -> N1 (new art)",
-  "      P -> N2 (sources already made)",
-  "      N1 -> N2",
-  "      ```",
-  "   Write anything added for structure (headings, the workflow file name) in English. Existing text may stay in its own language.",
+  "   Write added headings in English. Existing skill text may stay in its own language.",
   "",
-  "B) Keep the skill's own language. Use this only when the skill already has numbered steps under a heading in another language.",
+  "B) Keep the skill's own language. Use this only when the skill already has numbered steps or a checklist under a heading in another language.",
   `   Do not edit the skill. Add that heading to the languages file (${LANGUAGES_PATH}; on Windows %USERPROFILE%\\.graphtale\\languages.json) instead; every skill then uses it. Merge with the existing file and keep other languages.`,
   "   The language code is a label of your choice (for example \"nl\"); every language in the file applies to every skill. \"skip\" is optional.",
   "   {",
@@ -300,14 +297,14 @@ const RECOGNIZED_PREFIX = "Graphtale recognizes these section headings";
 
 export function buildFixPrompt(skillName: string, detail: string): string {
   return [
-    `Graphtale (a read-only viewer for Agent Skills) could not fully read the step order of the skill "${skillName}". Help the user repair the skill so agents and Graphtale read the same order.`,
+    `Graphtale (a read-only viewer for Agent Skills) could not fully read the step order of the skill "${skillName}". Help the user clarify the skill using standard Markdown or Mermaid so agents and Graphtale read the same order.`,
     "",
     FIX_INTRO_END,
     "",
     "Observed:",
     detail,
     "",
-    `${RECOGNIZED_PREFIX} (case-insensitive): ${STEP_SECTION_HEADINGS.join(", ")}. A numbered list or numbered sub-headings under one of them become Flow steps. Sections named ${SKIP_SECTION_HEADINGS.join(", ")} are skipped.`,
+    `${RECOGNIZED_PREFIX} (case-insensitive): ${STEP_SECTION_HEADINGS.join(", ")}. A numbered list, checklist, or numbered / Step 1: headings under one of them become Flow steps. Sections named ${SKIP_SECTION_HEADINGS.join(", ")} are skipped.`,
     "",
     ...READ_RULES,
     "",

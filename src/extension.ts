@@ -4,6 +4,7 @@ import * as path from "node:path";
 import * as vscode from "vscode";
 import { discoverSkills, skillLocationLabel } from "./discover";
 import { GraphtalePanel } from "./panel";
+import { registerSkillTree, SkillTreeProvider } from "./skillTree";
 import type { CatalogSkill } from "./shared/protocol";
 
 const SKILL_FILE = "SKILL.md";
@@ -14,10 +15,10 @@ export function activate(context: vscode.ExtensionContext): void {
   watcher.onDidCreate(() => tree.refresh());
   watcher.onDidDelete(() => tree.refresh());
   watcher.onDidChange(() => tree.refresh());
+  registerSkillTree(context, tree);
   context.subscriptions.push(
     tree,
     watcher,
-    vscode.window.registerTreeDataProvider("graphtale.skills", tree),
     vscode.commands.registerCommand("graphtale.openViewer", async (uri?: vscode.Uri) => {
       const root = await resolveSkillRoot(uri);
       if (!root) {
@@ -104,38 +105,4 @@ function currentCatalog(): CatalogSkill[] {
 
 function workspaceFolderPaths(): string[] {
   return (vscode.workspace.workspaceFolders ?? []).map((folder) => folder.uri.fsPath);
-}
-
-class SkillTreeProvider implements vscode.TreeDataProvider<CatalogSkill>, vscode.Disposable {
-  private readonly emitter = new vscode.EventEmitter<CatalogSkill | undefined>();
-  readonly onDidChangeTreeData = this.emitter.event;
-
-  refresh(): void {
-    this.emitter.fire(undefined);
-  }
-
-  dispose(): void {
-    this.emitter.dispose();
-  }
-
-  getTreeItem(element: CatalogSkill): vscode.TreeItem {
-    const item = new vscode.TreeItem(element.name, vscode.TreeItemCollapsibleState.None);
-    item.description = skillLocationLabel(element.rootPath, {
-      workspaceFolders: workspaceFolderPaths(),
-      homedir: os.homedir(),
-    });
-    item.tooltip = element.description
-      ? `${element.description}\n${element.rootPath}`
-      : element.rootPath;
-    item.command = {
-      command: "graphtale.openSkill",
-      title: "Open skill",
-      arguments: [element.rootPath],
-    };
-    return item;
-  }
-
-  getChildren(): CatalogSkill[] {
-    return currentCatalog();
-  }
 }

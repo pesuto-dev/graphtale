@@ -1,4 +1,4 @@
-import { matchHeading, visibleLines } from "./procedureLines";
+import { visibleLines } from "./procedureLines";
 import { conditionalWord, scanGroups, type DetectedStep, type StepGroup } from "./procedureScan";
 import type { Vocabulary } from "./procedureVocabulary";
 
@@ -83,15 +83,7 @@ function shortTitle(text: string): string {
   return (words.length > 6 ? `${words.slice(0, 6).join(" ")}…` : first).replace(/\.$/, "");
 }
 
-/** A # title containing a skip word: Flow skips everything under it. */
-export function skipTitle(text: string, vocabulary: Vocabulary): { line: number; title: string } | undefined {
-  const lines = visibleLines(text, false, vocabulary);
-  const index = lines.findIndex((line) => /^#\s+\S/.test(line));
-  const title = index >= 0 ? matchHeading(lines[index])?.title : undefined;
-  return title && vocabulary.isSkipSection(title) ? { line: index + 1, title: title.trim() } : undefined;
-}
-
-/** The line after which a link belongs: the first # title outside fences, else the frontmatter end, else 0. */
+/** The line after which a Mermaid block belongs: the first # title outside fences, else the frontmatter end, else 0. */
 export function titleLine(text: string, vocabulary: Vocabulary): number {
   const visible = visibleLines(text, false, vocabulary);
   const title = visible.findIndex((line) => /^#\s+\S/.test(line));

@@ -1,44 +1,33 @@
-# Skill structure standard
+# Skill structure guide (`agentskills.io` + Markdown & Mermaid)
 
-This standard describes how an Agent Skill states the order of its work, so that an agent running the
-skill and Graphtale's Flow read the same steps in the same order. Graphtale's fix prompt repairs skills
-towards this standard. [ADR 0011](adr/0011-repair-skills-to-a-standard.md) records why.
+Graphtale does not invent its own skill format. It follows the open **[agentskills.io](https://agentskills.io)** specification (under the Linux Foundation Agentic AI Foundation) for skill packaging and frontmatter, and reads **standard Markdown and Mermaid** for step order.
 
-What the parser can read, including fallbacks for skills that do not follow this standard, is in
-[parser coverage](parser-coverage.md). This document is the target, not the list of everything that parses.
+When a skill's flow is partial, Graphtale's fix prompt clarifies it using standard Markdown or a Mermaid `flowchart TD` block — formats that work natively on GitHub, VS Code, Cursor, and for every coding agent without Graphtale. See [ADR 0012](adr/0012-adopt-agentskills-and-mermaid.md).
+
+What the parser reads, including fallbacks and legacy `P/N` compatibility, is in [parser coverage](parser-coverage.md).
 
 ## Goal
 
-- The order lives in the skill itself, where agents read it. Graphtale keeps no copy of a skill's order.
-- A repair changes structure, never meaning. Every step and every condition traces to text the skill
-  already has.
-- A small model can apply a repair and check it without exploring the codebase.
+- No Graphtale-specific syntax or sidecar flow files: the order lives in standard Markdown or Mermaid inside the skill itself.
+- A repair changes structure, never meaning. Every step and every condition traces to text the skill already has.
+- A small model can apply a repair and verify it without exploring the codebase.
 
-## Where the order lives
+## Skill packaging (`agentskills.io`)
 
-Use one of two places.
+- Required `SKILL.md` with YAML frontmatter (`name` and `description`), plus optional `scripts/`, `references/`, and `assets/` folders.
+- Discovered from `.agents/skills`, `.github/skills`, `.cursor/skills`, `.claude/skills`, and `.codex/skills` (workspace or home) as well as installed Claude Code plugin caches.
 
-| Skill shape | Where the order lives |
+## Where step order lives
+
+| Skill shape | Recommended standard Markdown / Mermaid |
 | --- | --- |
-| One ordered list, no branches | `## Workflow` in SKILL.md, as a numbered list |
-| Conditional steps, choices, alternatives, modes, or several lists that connect | `references/workflow.md` with P/N rows and a Connections block, linked from SKILL.md |
+| One ordered list, no branches | `## Workflow` (or `## Instructions`, `## Process`, `## Checklist`, etc.) in `SKILL.md` with a numbered list (`1.`), checklist (`- [ ]`), or `## 1.` / `## Step 1:` headings |
+| Conditional steps, choices, alternatives, modes, or several lists that connect | A standard Mermaid `flowchart TD` block inside `SKILL.md` (or an existing linked `references/workflow.md`) |
 | No fixed order (a reference, a mode, or a router whose routes are independent) | Nowhere. Do not add an order the skill does not have |
 
-A step section heading must start with a recognized name: Workflow, First Steps, Procedure, Bootstrap,
-How it runs, Operations, Instructions, Usage, Steps, or Getting started. `## Workflow: gate (new art)`
-works; `## Gate workflow (new art)` does not. Add a qualifier after a colon when a skill has more than one
-section.
+A step section heading starts or ends with a recognized name: Workflow, First Steps, Procedure, Bootstrap, How it runs, Operations, Instructions, Usage, Steps, Getting started, Process, Execution, or Checklist (for example `## Execution Workflow`, `## Workflow: gate`, or `## Release Steps`).
 
-When the order lives in `references/workflow.md`, SKILL.md links to it with this line, directly under the
-`#` title:
-
-```text
-Step order: [references/workflow.md](references/workflow.md)
-```
-
-Without that link, agents never read the file and only Graphtale sees the order.
-
-## Plain ordered steps in SKILL.md
+## Plain ordered steps in `SKILL.md`
 
 <!-- example-file: plain/SKILL.md -->
 ````markdown
@@ -56,12 +45,27 @@ description: Writes a release note. Use when the user asks for release notes.
 3. Write the release note.
 ````
 
-A numbered step that contains one of these whole words gets no edge into or out of it: if, otherwise,
-unless, parallel, concurrently, alternatively, choose one, one of, go to, skip, repeat, until. That is deliberate: Graphtale does not guess what a
-condition means. Do not reword a step to avoid these words, because that changes what the agent does.
-Move the order to `references/workflow.md` instead and put the condition on an arrow.
+Checklists (`- [ ]`) and `Step 1:` / `Phase 1:` headings work the same way:
 
-## Branches in references/workflow.md
+<!-- example-file: checklist/SKILL.md -->
+````markdown
+---
+name: checklist-example
+description: Verifies a release artifact before publishing. Use before tagging a release.
+---
+
+# Release verification
+
+## Checklist
+
+- [ ] Run the full test suite.
+- [ ] Verify bundle sizes and licenses.
+- [ ] Publish the signed archive.
+````
+
+A numbered or checklist step whose text contains one of these whole words gets no edge into or out of it: if, otherwise, unless, parallel, concurrently, alternatively, choose one, one of, go to, skip, repeat, until. That is deliberate: Graphtale does not guess what a condition means. Do not reword a step to avoid these words, because that changes what the agent does. Add a Mermaid `flowchart TD` block instead and put the condition on an arrow.
+
+## Branches with standard Mermaid in `SKILL.md`
 
 <!-- example-file: branches/SKILL.md -->
 ````markdown
@@ -72,108 +76,59 @@ description: Prepares art handoffs and wires returned art in. Use for production
 
 # Art lanes
 
-Step order: [references/workflow.md](references/workflow.md)
+```mermaid
+flowchart TD
+  S1{"Pick lane"}
+  S2["Stop creating production pixels"]
+  S3["Write a handoff file"]
+  S4["Wait for returned sources"]
+  S5["Place the sources"]
+  S6["Run scripts/bake.mjs"]
+  S7["Run the audits"]
+  S1 -->|new or replacement art| S2
+  S1 -->|sources already made| S5
+  S2 --> S3
+  S3 --> S4
+  S4 --> S5
+  S5 -->|bake present| S6
+  S5 -->|no bake| S7
+  S6 --> S7
+```
 
-## Workflow: gate (new art)
+## Gate workflow (new art)
 
 1. Stop creating production pixels.
 2. Write a handoff file. If docs/art/ is missing, use a temporary path.
 3. Wait for returned sources, then the integration lane.
 
-## Workflow: integration (art already made)
+## Integration workflow (art already made)
 
 1. Place the sources.
 2. Run bake if present.
 3. Run the audits.
 ````
 
-<!-- example-file: branches/references/workflow.md -->
-````markdown
-# Workflow
+Rules for Mermaid flowcharts:
 
-Step order of [SKILL.md](../SKILL.md) for branches-example. The rules stay in SKILL.md; this file only states the order.
-
-```
-P   pick lane              this loop
-N1  stop pixel creation    this loop
-N2  write handoff          this loop
-N3  wait for sources       this loop
-N4  place sources          this loop
-N5  run bake               this loop
-N6  run audits             this loop
-```
-
-## Connections
-
-```text
-P -> N1 (new or replacement art)
-P -> N4 (sources already made)
-N1 -> N2
-N2 -> N3
-N3 -> N4
-N4 -> N5 (bake present)
-N4 -> N6 (no bake)
-N5 -> N6
-```
-````
-
-Rules for the file:
-
-- Rows go in the first plain fence; arrows go in a `text` fence under `## Connections`.
-- Each row is one line: id, title, two or more spaces, then what runs the step (`this loop`, an agent
-  name, or a script the skill already has). A row title never contains `->` or `→`; Graphtale skips
-  such a row.
-- The first row is `P`. Every other row is `N` plus a number, optionally with a letter (`N1`, `N12`,
-  `N2a`). Ids do not need to be consecutive, and each id is used once.
-- Every row appears in at least one arrow, and every arrow uses ids that exist as rows.
-- No other line in the file starts with `P` or `N` followed by a space or a number. Graphtale reads such a
-  line as a row. Explanations belong in SKILL.md or in the review, not here.
-- Arrow labels may use any words, including if and unless.
-
-## Writing each kind of step
-
-| Kind | How to write it |
-| --- | --- |
-| A step that always runs | An arrow from the step before it, without a label |
-| A step that runs only under a condition | A labelled arrow into it, and an arrow around it with the opposite condition |
-| A condition inside a step (a fallback path, a detail) | Nothing extra. The step always runs; the condition stays in SKILL.md |
-| A conditional first step | The condition in the `P` row's title, because nothing points into `P` |
-| A choice between lanes (a decision tree) | One row for the choice, with one labelled arrow to the first row of each lane |
-| Steps that share a number (3a, 3b) | Alternatives: an arrow from the step before to each and from each to the step after. Sub-steps in order: chain them |
-| Alternative modes of the whole skill (first run, incremental run) | `P` picks the mode, with one labelled arrow to the first row of each mode. Do not chain the modes |
-| Two lists where one leads to the other | One arrow from the last row of the first list to the first row of the next, labelled with the sentence in SKILL.md that says so |
-
-Known limitation: Flow skips everything under a heading that contains Examples, Alternatives, Options,
-Appendix, Notes, Reference or Choices as a whole word, and that includes the `#` title. A skill titled
-`# Release notes` or a workflow file headed `# Workflow: options-pricing` shows no steps. Keep those words
-out of titles and step headings until the parser stops applying skip words to titles.
+- Use a ` ```mermaid ` fence starting with `flowchart TD` (or `LR`, `TB`, `graph TD`), outside skip sections (`Examples`, `Notes`, `Reference`, etc.). Non-flowchart diagrams (`sequenceDiagram`, `classDiagram`, `erDiagram`) are ignored by Flow.
+- Quote labels containing parentheses or special characters: `S1["Run build (release)"]`.
+- Use `{Question?}` for branch/decision gates, `-->` for explicit edges, `-->|condition|` for labelled branches, and `-.->` for optional/inferred edges.
+- Every node id is unique and appears in at least one arrow, with no cycles or self-loops.
+- Mentioning a bundled script path (such as `scripts/bake.mjs`) in a node label links **Open referenced resource** directly to that script.
 
 ## What is not a step
 
-Rules, principles, pitfalls, hard rejects, output sections, templates and examples are not steps, even
-when they are numbered. Leave them where they are and do not give them rows. Put them under a heading
-such as Notes, Reference or Examples when they would otherwise be read as steps.
+Rules, principles, pitfalls, hard rejects, output sections, templates and examples are not steps, even when they are numbered. Put them under a heading such as Notes, Reference or Examples when they would otherwise be read as steps. Level-1 document titles (`# Release notes`) never hide the skill.
 
 ## Repairing without changing meaning
 
-- Allowed: renaming a heading so it starts with a recognized name, adding the link line, adding
-  `references/workflow.md`, or registering a heading in another language in `~/.graphtale/languages.json`.
+- Allowed: renaming one unrecognized step heading, adding a standard Mermaid `flowchart TD` block in `SKILL.md` (or an existing `workflow.md`), or registering a heading in another language in `~/.graphtale/languages.json`.
 - Not allowed: rewording, adding or removing instructions, or adding steps the text does not imply.
-- Every row and every arrow label traces to a line in SKILL.md. Whatever does not is new work, and an agent
-  would now follow it.
-- Repair at the source. A plugin install under `~/.claude/plugins/cache/` and a skill installed by the
-  skills CLI under `~/.agents/skills/` are copies that an update overwrites. Repair the plugin's source
-  repository or the upstream skill, then update. A linked skill is repaired at its real path.
-- Back up first. Whoever repairs the skill copies the whole skill folder to
-  `~/.graphtale/backups/<skill>/<date-time>/` before changing anything, checks the copy against the
-  originals, and names the backup and its restore command afterwards. Never put a backup inside a skills
-  folder or next to SKILL.md: a copied SKILL.md loads as a second skill with the same name.
-- Check the result: record the hash of every file in the skill folder first, then confirm that only the
-  allowed changes appear in the diff. Graphtale's fix prompt lists these checks for each repair.
+- Every node and arrow label traces to a line in the skill. Whatever does not is new work, and an agent would now follow it.
+- Repair at the source. A plugin install under `~/.claude/plugins/cache/` and a skill installed by the skills CLI under `~/.agents/skills/` are copies that an update overwrites. Repair the plugin's source repository or the upstream skill, then update.
+- Back up first. Whoever repairs the skill copies the whole skill folder to `~/.graphtale/backups/<skill>/<date-time>/` before changing anything, checks the copy against the originals, and names the backup and its restore command afterwards. Never put a backup inside a skills folder or next to `SKILL.md`.
+- Check the result: record the hash of every file in the skill folder first, then confirm that only the allowed changes appear in the diff.
 
 ## Other languages
 
-Existing text may stay in its own language. Anything a repair adds for structure (headings, the workflow
-file name, the link line) is English. When a skill already has numbered steps under a heading in another
-language, register that heading in `~/.graphtale/languages.json` instead of renaming it; see
-[parser coverage](parser-coverage.md#languages).
+Existing text may stay in its own language. When a skill already has numbered steps or a checklist under a heading in another language, register that heading in `~/.graphtale/languages.json` instead of renaming it; see [parser coverage](parser-coverage.md#languages).

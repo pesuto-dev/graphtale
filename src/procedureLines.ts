@@ -99,7 +99,7 @@ export function visibleLines(text: string, pn = false, vocabulary: Vocabulary = 
       return hidden ?? line;
     }
     const heading = matchHeading(line);
-    if (heading) excluded = vocabulary.isSkipSection(heading.title);
+    if (heading) excluded = heading.level > 1 && vocabulary.isSkipSection(heading.title);
     if (!delimiter) return line;
     fence = openFence(delimiter, excluded, pn);
     return "";

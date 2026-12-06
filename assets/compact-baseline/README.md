@@ -1,6 +1,11 @@
 # Compact visual baseline
 
-Regression screenshot for Compact Flow (`analyse-ticket-pn`). Not a marketplace listing asset.
+Regression screenshot for Compact Flow using the public Mermaid preview fixture
+(`fixtures/mermaid-branches`). Not a marketplace listing asset.
+
+Legacy P/N layout regression stays in unit tests and
+`fixtures/analyse-ticket-pn` / `fixtures/parser-regressions/pn-cooking` — those
+are silent-fallback goldens, not the Compact product sample.
 
 Regenerate with:
 
@@ -8,4 +13,5 @@ Regenerate with:
 npm run screenshots
 ```
 
-Opens `/preview.html?view=flow&compact=1`.
+Opens `/preview.html?view=flow&compact=1` for `fixtures/mermaid-branches`.
+Writes `mermaid-branches-compact.png` here.

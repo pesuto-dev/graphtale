@@ -68,8 +68,8 @@ describe.each(demoSkillNames)("demo-skills/%s", (name) => {
     expect(flow.edges.some((e) => e.label === "Bug | Change")).toBe(true);
   });
 
-  it("wraps a P/N chain that has a workflow.md entry strip", () => {
-    const result = parseFixture("../fixtures/demo-skills/pn-chain");
+  it("wraps a Mermaid chain that has a workflow.md entry strip", () => {
+    const result = parseFixture("../fixtures/demo-skills/mermaid-chain");
     expect(result.graph.nodes.some((n) => n.id === "procedure-source")).toBe(true);
     const flow = assertHealthyCompact(result.graph.nodes, result.graph.edges);
     expect(flow.edges.some((e) => e.type === "compactWrap")).toBe(true);

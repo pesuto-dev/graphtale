@@ -36,13 +36,13 @@ type Shot = {
 
 const marketplaceShots: Shot[] = [
   {
-    file: "procedure-analyse-ticket.png",
+    file: "procedure-numbered-review.png",
     skill: "fixtures/release-samples/numbered-review",
     query: "view=flow&compact=1",
     waitFor: ".react-flow__node",
   },
   {
-    file: "catalog-analyse-ticket.png",
+    file: "catalog-asset-report.png",
     skill: "fixtures/release-samples/asset-report",
     query: "view=catalog",
     waitFor: ".inventory",
@@ -54,8 +54,8 @@ const marketplaceShots: Shot[] = [
     waitFor: ".diagnosis-banner",
   },
   {
-    file: "analyse-ticket-compact.png",
-    skill: "fixtures/analyse-ticket-pn",
+    file: "mermaid-branches-compact.png",
+    skill: "fixtures/mermaid-branches",
     query: "view=flow&compact=1",
     waitFor: ".react-flow__node.rf-compact",
     destDir: path.join(root, "assets/compact-baseline"),

@@ -6,9 +6,10 @@ import { parseFrontmatter, type Frontmatter } from "./frontmatter";
 import type { CatalogSkill } from "./shared/protocol";
 
 export const WORKSPACE_SKILL_DIRS = [
+  ".agents/skills",
+  ".github/skills",
   ".cursor/skills",
   ".claude/skills",
-  ".agents/skills",
   ".codex/skills",
 ];
 

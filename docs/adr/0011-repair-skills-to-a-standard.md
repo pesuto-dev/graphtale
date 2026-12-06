@@ -1,6 +1,7 @@
 # Fix prompts repair skills to a standard, with one plan and a verifier
 
 Status: accepted, 2026-10-18. Extends ADR 0010.
+**P/N target format superseded** by [ADR 0012](0012-adopt-agentskills-and-mermaid.md) and [ADR 0013](0013-fixture-and-docs-follow-agentskills.md). Ownership, backup, and verifier safeguards in this ADR still apply; repairs now target standard Markdown and Mermaid instead of `P/N` rows.
 
 Repairing one real skill took three rounds. The heading diagnosis said "no numbered list" while the
 skill had two, under headings Flow does not read. The next diagnosis said only that some relationships
@@ -19,9 +20,12 @@ skill itself towards it, so an agent running the skill and Flow read the same or
 - Diagnoses name their cause with source lines: the conditional word and its line, separate step lists,
   and numbered lists under headings Flow does not read as steps.
 - The prompt states the reading rules, then one repair that Graphtale chooses from the skill's
-  structure: rename one heading, write a prefilled `references/workflow.md` skeleton and its link line,
-  or ask whether the skill has an order at all. Routers, references and modes are valid shapes, and the
-  prompt says to change nothing when the user confirms there is no order.
+  structure: rename one unrecognized step heading, add a standard Mermaid `flowchart TD` block (or a
+  numbered list / checklist under a recognized Workflow-style heading) in `SKILL.md` or an existing
+  linked workflow file, or ask whether the skill has an order at all. Routers, references and modes
+  are valid shapes, and the prompt says to change nothing when the user confirms there is no order.
+  The Markdown/Mermaid target is defined in [ADR 0012](0012-adopt-agentskills-and-mermaid.md) and
+  [ADR 0013](0013-fixture-and-docs-follow-agentskills.md).
 - Ownership comes first: plugin copies and skills installed by the skills CLI are repaired at their
   source, a linked skill at its real path, and another copy with the same name is named.
 - The model that runs the prompt makes the backup itself, before any edit: it copies the skill folder to
@@ -30,8 +34,8 @@ skill itself towards it, so an agent running the skill and Flow read the same or
   the model must not commit or stash on the user's behalf. The backup stays outside every skills folder,
   because a copied SKILL.md would load as a second skill.
 - Every plan that edits a file ends with a verifier: record file hashes, allow only the planned changes,
-  check the P/N format and ids, and trace every row and label to a source line. A second agent may run
-  the checks independently.
+  check the Markdown/Mermaid (or legacy P/N) structure and ids, and trace every row and label to a
+  source line. A second agent may run the checks independently.
 - The plan reads steps through Flow's own scan, once as Flow reads them and once as Flow would read them
   if every heading were a step section, so the plan and the banner cannot disagree about a skill.
 

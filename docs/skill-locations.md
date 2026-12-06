@@ -36,7 +36,8 @@ plugin's `skills/` directory.
 ## Optional Codex sidecar
 
 Codex may add `agents/openai.yaml` next to `SKILL.md`. Catalog shows that file
-when it exists. Flow still comes from markdown (numbered steps, P/N graph,
-First Steps / Instructions, `workflow.md` / `operations.md`, or a routing table
-to local files). Section names are English unless `~/.graphtale/languages.json`
-adds others; see [parser coverage](parser-coverage.md).
+when it exists. Flow still comes from markdown (Mermaid flowcharts, numbered
+lists, checklists, Step/Phase headings, First Steps / Instructions,
+`workflow.md` / `operations.md`, or a routing table to local files). Legacy P/N
+blocks remain a silent fallback. Section names are English unless
+`~/.graphtale/languages.json` adds others; see [parser coverage](parser-coverage.md).

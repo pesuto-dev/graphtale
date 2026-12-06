@@ -20,8 +20,8 @@ export interface ReadScopeInput {
 export const OUTSIDE_SCOPE_SUMMARY = "Outside the skill and workspace folders. Select it to preview.";
 export const OUTSIDE_SCOPE_NOTICE = "This file is outside the skill and workspace folders.";
 
-/** `.cursor/skills`, `.claude/skills`, `.agents/skills`, or `.codex/skills`. */
-const KNOWN_SKILL_PARENT = /(?:^|[/\\])\.(?:cursor|claude|agents|codex)[/\\]skills$/i;
+/** `.agents/skills`, `.github/skills`, `.cursor/skills`, `.claude/skills`, or `.codex/skills`. */
+const KNOWN_SKILL_PARENT = /(?:^|[/\\])\.(?:agents|github|cursor|claude|codex)[/\\]skills$/i;
 /** `~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/skills`, where plugin skills are discovered. */
 const PLUGIN_SKILL_PARENT = /(?:^|[/\\])\.claude[/\\]plugins[/\\]cache[/\\][^/\\]+[/\\][^/\\]+[/\\][^/\\]+[/\\]skills$/i;
 

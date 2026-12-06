@@ -3,9 +3,9 @@ import { numberedLists } from "./procedureLists";
 import { ENGLISH } from "./procedureVocabulary";
 
 it("finds numbered lists under any heading with their source lines", () => {
-  const text = ["# Skill", "", "## Gate workflow", "", "1. Stop.", "2. Write the handoff."].join("\n");
+  const text = ["# Skill", "", "## Custom lane", "", "1. Stop.", "2. Write the handoff."].join("\n");
   const [list] = numberedLists(text, ENGLISH);
-  expect(list).toMatchObject({ heading: "Gate workflow", line: 3, level: 2, recognized: false, fromHeadings: false });
+  expect(list).toMatchObject({ heading: "Custom lane", line: 3, level: 2, recognized: false, fromHeadings: false });
   expect(list.items.map((item) => [item.number, item.title, item.line])).toEqual([["1", "Stop", 5], ["2", "Write the handoff", 6]]);
 });
 

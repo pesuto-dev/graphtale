@@ -136,8 +136,14 @@ function procedureFromCandidate(loaded: ProcedureLoad, candidate: { path: string
     warning: capped.warning,
     hasWarnings: loaded.warnings.length > 0,
   });
+  const shape: RepairOrigin["shape"] =
+    capped.detection.sourceKind === "Mermaid flowchart"
+      ? "mermaid"
+      : capped.detection.sourceKind === "P/N rows"
+        ? "pn"
+        : "steps";
   return finish(loaded, graph, diagnosis, {
-    shape: capped.detection.sourceKind === "P/N rows" ? "pn" : "steps",
+    shape,
     sourcePath: candidate.path,
     sourceText: candidate.text,
     explicit: capped.detection.relationships === "explicit",

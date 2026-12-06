@@ -82,6 +82,36 @@
         "title": "Refresh Skills",
         "icon": "$(refresh)",
         "category": "Graphtale"
+      },
+      {
+        "command": "graphtale.copySkillPath",
+        "title": "Copy Relative Path",
+        "icon": "$(copy)",
+        "category": "Graphtale"
+      },
+      {
+        "command": "graphtale.revealSkill",
+        "title": "Reveal Skill Folder",
+        "icon": "$(folder-opened)",
+        "category": "Graphtale"
+      },
+      {
+        "command": "graphtale.revealSkillFile",
+        "title": "Reveal SKILL.md",
+        "icon": "$(markdown)",
+        "category": "Graphtale"
+      },
+      {
+        "command": "graphtale.filterSkills",
+        "title": "Filter Skills",
+        "icon": "$(filter)",
+        "category": "Graphtale"
+      },
+      {
+        "command": "graphtale.clearSkillFilter",
+        "title": "Clear Skills Filter",
+        "icon": "$(clear-all)",
+        "category": "Graphtale"
       }
     ],
     "menus": {
@@ -106,9 +136,46 @@
           "group": "navigation@1"
         },
         {
-          "command": "graphtale.refreshTree",
+          "command": "graphtale.filterSkills",
           "when": "view == graphtale.skills",
           "group": "navigation@2"
+        },
+        {
+          "command": "graphtale.clearSkillFilter",
+          "when": "view == graphtale.skills && graphtale.skillsFiltered",
+          "group": "navigation@3"
+        },
+        {
+          "command": "graphtale.refreshTree",
+          "when": "view == graphtale.skills",
+          "group": "navigation@4"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "graphtale.copySkillPath",
+          "when": "view == graphtale.skills && viewItem == skill",
+          "group": "inline@1"
+        },
+        {
+          "command": "graphtale.revealSkill",
+          "when": "view == graphtale.skills && viewItem == skill",
+          "group": "inline@2"
+        },
+        {
+          "command": "graphtale.copySkillPath",
+          "when": "view == graphtale.skills && viewItem == skill",
+          "group": "1_actions@1"
+        },
+        {
+          "command": "graphtale.revealSkill",
+          "when": "view == graphtale.skills && viewItem == skill",
+          "group": "1_actions@2"
+        },
+        {
+          "command": "graphtale.revealSkillFile",
+          "when": "view == graphtale.skills && viewItem == skill",
+          "group": "1_actions@3"
         }
       ]
     },
@@ -132,7 +199,7 @@
     "viewsWelcome": [
       {
         "view": "graphtale.skills",
-        "contents": "No Agent Skills found here.\nOpen a SKILL.md from the explorer, or add a skill under `.cursor/skills`, `.claude/skills`, `.codex/skills`, or `.agents/skills` (workspace or home).\n[Open Agent Skill Flow](command:graphtale.openViewer)"
+        "contents": "No Agent Skills found here.\nOpen a SKILL.md from the explorer, or add a skill under `.agents/skills`, `.github/skills`, `.cursor/skills`, `.claude/skills`, or `.codex/skills` (workspace or home).\n[Open Agent Skill Flow](command:graphtale.openViewer)"
       }
     ]
   },

@@ -1,24 +1,23 @@
 import { createHash } from "node:crypto";
 import * as path from "node:path";
-import { numberedLists, skipTitle, titleLine, type NumberedList } from "./procedureLists";
+import { numberedLists, titleLine, type NumberedList } from "./procedureLists";
 import type { Vocabulary } from "./procedureVocabulary";
 import { backupSteps } from "./repairBackup";
 import { ownershipFacts } from "./repairOwnership";
-import { DONE_BANNER, WORKFLOW_LINK, renderSteps, workflowSteps, type PlanStep } from "./repairWorkflow";
+import { DONE_BANNER, renderSteps, workflowSteps, type PlanStep } from "./repairWorkflow";
 import type { CatalogSkill } from "./shared/protocol";
-import { linkHrefs } from "./text";
 
-export { DONE_BANNER, WORKFLOW_LINK } from "./repairWorkflow";
+export { DONE_BANNER } from "./repairWorkflow";
 
 /** What produced the diagnosis, so the plan targets the file Flow actually read. */
 export interface RepairOrigin {
-  shape: "steps" | "pn" | "router" | "headings" | "linked" | "none";
+  shape: "steps" | "mermaid" | "pn" | "router" | "headings" | "linked" | "none";
   /** Absolute path of the file Flow read. */
   sourcePath: string;
   sourceText: string;
   /** Flow read an explicit order; only warnings keep it partial. */
   explicit: boolean;
-  /** The diagnosis names what is wrong (P/N findings). */
+  /** The diagnosis names what is wrong (Mermaid or P/N findings). */
   named: boolean;
   /** Step lists of the source file when the caller already scanned it. */
   lists?: NumberedList[];
@@ -48,15 +47,16 @@ export interface RepairInput {
 type Change =
   | { kind: "none" }
   | { kind: "line"; file: string; line: number }
-  | { kind: "workflow"; target: string; exists: boolean; link: boolean; listFile: string }
+  | { kind: "mermaid-add"; target: string; listFile: string }
+  | { kind: "mermaid-fix"; file: string }
   | { kind: "pn"; file: string }
   | { kind: "agreed" };
 
 interface Recipe { steps: PlanStep[]; after?: string[]; change: Change }
 
 /**
- * One concrete repair for this skill, so any model can follow it without exploring.
- * docs/skill-standard.md is the structure it repairs towards.
+ * One concrete repair for this skill, using standard Markdown or Mermaid.
+ * docs/skill-standard.md documents how Graphtale reads agentskills.io skills.
  */
 export function repairPlan(input: RepairInput): RepairPlanText {
   const facts = ownershipFacts(input);
@@ -70,21 +70,22 @@ export function repairPlan(input: RepairInput): RepairPlanText {
     ...(check.length > 0 ? ["", ...check] : []),
   ];
   const skeleton = recipe.after ?? [];
-  const compact = skeleton.length > 0 ? [...body, "", "The skeleton is left out because this skill is large. Write one row per step from the lists named above, in the format the checks describe."] : body;
+  const compact = skeleton.length > 0
+    ? [...body, "", "The Mermaid skeleton is left out because this skill is large. Write one node per step from the lists named above in a standard `flowchart TD` block."]
+    : body;
   return { full: [...body, ...(skeleton.length > 0 ? ["", ...skeleton] : [])].join("\n"), compact: compact.join("\n") };
 }
 
 function chooseRecipe(input: RepairInput): Recipe {
   const { origin } = input;
   if (origin.explicit) return warningRecipe();
+  if (origin.shape === "mermaid") return mermaidFixRecipe(relative(input, origin.sourcePath), origin.named);
   if (origin.shape === "pn") return pnRecipe(relative(input, origin.sourcePath), origin.named);
-  const hidden = origin.shape === "steps" || origin.shape === "router" ? undefined : hidingTitle(input);
-  if (hidden) return titleRecipe(hidden);
   const { lists, file } = listsFor(input);
   if (origin.shape === "router") return routerRecipe(lists, file);
-  if (lists.length === 0) return askRecipe("The skill has no numbered steps. It may be a reference or a mode skill, which has no order.");
+  if (lists.length === 0) return askRecipe("The skill has no numbered steps or checklists. It may be a reference or a mode skill, which has no fixed order.");
   const single = renameCandidate(lists);
-  return single ? renameRecipe(single, file) : workflowRecipe(input, lists, file);
+  return single ? renameRecipe(single, file) : mermaidAddRecipe(input, lists, file);
 }
 
 function warningRecipe(): Recipe {
@@ -95,35 +96,30 @@ function warningRecipe(): Recipe {
   ] };
 }
 
+function mermaidFixRecipe(file: string, named: boolean): Recipe {
+  const fix = named
+    ? `Open ${file}. Fix only the Mermaid flowchart nodes and arrows named under Observed (for example cycles or self-loops). Do not add or remove steps.`
+    : `Open ${file}. Flow reads the Mermaid flowchart, but not every node is connected. Add the missing arrows stated in the skill's text so every node is connected. Where the text does not say, ask the user.`;
+  return { change: { kind: "mermaid-fix", file }, steps: [
+    { text: fix },
+    { text: `Run the checks below, then show the diff and wait for approval. Done when the Flow banner says: "${DONE_BANNER}"` },
+  ] };
+}
+
 function pnRecipe(file: string, named: boolean): Recipe {
   const fix = named
-    ? `Open ${file}. Fix only the rows and arrows named under Observed. Do not add or remove steps.`
-    : `Open ${file}. Flow reads its rows but not every row is connected. Add the arrows the skill's text states, so every row appears in at least one arrow. Where the text does not say, ask the user. Do not add or remove steps.`;
+    ? `Open ${file}. Fix only the rows and arrows named under Observed (or replace the legacy P/N block with a standard Mermaid flowchart TD block). Do not add or remove steps.`
+    : `Open ${file}. Flow reads its legacy P/N rows, but not every row is connected. Connect the remaining rows as stated in the skill's text (or convert the block to a standard Mermaid flowchart TD block). Where the text does not say, ask the user.`;
   return { change: { kind: "pn", file }, steps: [
     { text: fix },
     { text: `Run the checks below, then show the diff and wait for approval. Done when the Flow banner says: "${DONE_BANNER}"` },
   ] };
 }
 
-interface HidingTitle { file: string; line: number; title: string }
-
-/** A skip word in the # title of the file Flow read, or of SKILL.md, hides the steps under it. */
-function hidingTitle(input: RepairInput): HidingTitle | undefined {
-  for (const [file, text] of [[input.origin.sourcePath, input.origin.sourceText], [input.skillFile, input.skillText]]) {
-    const found = skipTitle(text, input.vocabulary);
-    if (found) return { file: relative(input, file), ...found };
-  }
-  return undefined;
-}
-
-function titleRecipe(hidden: HidingTitle): Recipe {
-  return { change: { kind: "line", file: hidden.file, line: hidden.line }, steps: [
-    { text: `The # title on line ${String(hidden.line)} of ${hidden.file}, \`# ${hidden.title}\`, contains a word Flow treats as a section to skip (Examples, Alternatives, Options, Appendix, Notes, Reference or Choices). Flow then ignores the whole file. This is a Flow limitation, not a fault in the skill.` },
-    { text: "Ask the user whether to retitle it without that word. If yes: change only that line, run the checks below, show the diff, and after approval copy the new fix prompt for the rest. If no: change nothing." },
-  ] };
-}
-
-function askRecipe(shape: string, ifYes = "If yes: ask the user for the order, then follow docs/skill-standard.md: references/workflow.md with P/N rows, linked from SKILL.md. Do not guess the order from the headings."): Recipe {
+function askRecipe(
+  shape: string,
+  ifYes = "If yes: ask the user for the order, then add a numbered list under `## Workflow` or a standard Mermaid `flowchart TD` block in SKILL.md (see docs/skill-standard.md). Do not guess the order from the headings.",
+): Recipe {
   return { change: { kind: "agreed" }, steps: [
     { text: shape },
     { text: "Ask the user one question: does this skill run its parts in a fixed order?" },
@@ -134,10 +130,10 @@ function askRecipe(shape: string, ifYes = "If yes: ask the user for the order, t
 
 function routerRecipe(lists: NumberedList[], file: string): Recipe {
   const shape = "The skill routes to separate files. That is a valid shape: each route is its own branch.";
-  const plain = lists.filter((list) => !list.fromHeadings && !list.stepLike && list.level > 0);
+  const plain = lists.filter((list) => !list.fromHeadings && list.level > 0);
   if (plain.length === 0) return askRecipe(shape);
   const named = plain.map((list) => `"${list.raw}" (${file} line ${String(list.line)})`).join(", ");
-  return askRecipe(shape, `If yes: ask whether one of these numbered lists is that order: ${named}. If it is, change only its heading so it starts with "Workflow: ". Otherwise ask the user for the order. Do not guess it.`);
+  return askRecipe(shape, `If yes: ask whether one of these step lists is that order: ${named}. If it is, change only its heading so it starts with "Workflow: ". Otherwise ask the user for the order. Do not guess it.`);
 }
 
 function renameRecipe(list: NumberedList, file: string): Recipe {
@@ -150,19 +146,18 @@ function renameRecipe(list: NumberedList, file: string): Recipe {
   ] };
 }
 
-function workflowRecipe(input: RepairInput, lists: NumberedList[], listFile: string): Recipe {
-  const target = input.workflowFile ? relative(input, input.workflowFile) : "references/workflow.md";
-  const exists = input.workflowFile !== undefined;
-  const link = !linkHrefs(input.skillText).some((href) => href.split("#")[0].toLowerCase().endsWith("workflow.md"));
+function mermaidAddRecipe(input: RepairInput, lists: NumberedList[], listFile: string): Recipe {
+  const workflowFile = input.workflowFile;
+  const targetFile = workflowFile !== undefined ? relative(input, workflowFile) : "SKILL.md";
+  const insertAfter = workflowFile !== undefined ? undefined : titleLine(input.skillText, input.vocabulary);
   const { steps, skeleton } = workflowSteps({
     skillName: input.skillName,
     skillRoot: input.skillRoot,
     lists,
     listFile,
-    target: { file: target, exists },
-    linkAfter: link ? titleLine(input.skillText, input.vocabulary) : undefined,
+    target: { file: targetFile, insertAfter },
   });
-  return { steps, after: skeleton, change: { kind: "workflow", target, exists, link, listFile } };
+  return { steps, after: skeleton, change: { kind: "mermaid-add", target: targetFile, listFile } };
 }
 
 /** Lists from the file Flow read, falling back to SKILL.md when that file has none. */
@@ -177,7 +172,7 @@ function listsFor(input: RepairInput): { lists: NumberedList[]; file: string } {
 /** One plain list under an unrecognized heading only needs that heading renamed. */
 function renameCandidate(lists: NumberedList[]): NumberedList | undefined {
   const single = lists.length === 1 ? lists[0] : undefined;
-  if (!single || single.read || single.recognized || single.fromHeadings || single.stepLike || single.level === 0) return undefined;
+  if (!single || single.read || single.recognized || single.fromHeadings || single.level === 0) return undefined;
   return single.items.some((item) => item.condition) ? undefined : single;
 }
 
@@ -185,9 +180,9 @@ function relative(input: RepairInput, file: string): string {
   return path.relative(input.skillRoot, file).split(path.sep).join("/");
 }
 
-const PN_CHECKS = [
-  "Format: rows only inside a plain ``` block, arrows only inside a ```text block under ## Connections. No other line starts with P or N followed by a space or a number; put explanations in your reply, not in the file. No row title contains -> or →.",
-  "Ids: the first row is P, the others N<number> with an optional letter, each id used once. Every arrow uses ids that exist as rows, and every row appears in at least one arrow.",
+const MERMAID_CHECKS = [
+  "Format: valid ```mermaid fence starting with `flowchart TD`, outside skip sections (Examples, Notes, Reference). Quote node labels that contain parentheses or special characters.",
+  "Graph: every node id is unique and appears in at least one arrow, with no cycles or self-loops.",
 ];
 
 /** Checks the repairing model runs on its own result; a second agent may run them independently. */
@@ -202,24 +197,20 @@ function verifier(input: RepairInput, change: Change): string[] {
 }
 
 function changeChecks(change: Exclude<Change, { kind: "none" }>): string[] {
-  const trace = (file: string): string => `Same meaning: in your reply, give for each row and each arrow label the line in ${file} it comes from. Remove anything you cannot trace to a line: that is new work, and agents would now follow it.`;
-  const pn = PN_CHECKS.map((check, index) => `${String(index + 2)}. ${check}`);
+  const trace = (file: string): string => `Same meaning: in your reply, give for each node and each arrow label the line in ${file} it comes from. Remove anything you cannot trace to a line: that is new work, and agents would now follow it.`;
+  const mermaid = MERMAID_CHECKS.map((check, index) => `${String(index + 2)}. ${check}`);
   switch (change.kind) {
     case "line":
       return [`1. Only allowed changes: ${change.file} differs only on line ${String(change.line)}, and only in its heading text. If you used the languages file instead, no file in the skill folder changed. Every other file still has its recorded hash.`];
     case "agreed":
       return ["1. Only the changes the user agreed to; every other file still has its recorded hash.", `2. ${trace("the skill")}`];
     case "pn":
-      return [`1. Only allowed changes: only ${change.file} changed, and only its rows and arrows.`, ...pn, `4. ${trace("the skill")}`];
-    case "workflow":
-      return [`1. Only allowed changes: ${workflowAllowed(change)}. Every other file still has its recorded hash. Show this with a diff.`, ...pn, `4. ${trace(change.listFile)}`];
+      return [`1. Only allowed changes: only ${change.file} changed, and only its workflow block.`, `2. ${trace("the skill")}`];
+    case "mermaid-fix":
+      return [`1. Only allowed changes: only ${change.file} changed, and only inside its Mermaid flowchart block.`, ...mermaid, `4. ${trace("the skill")}`];
+    case "mermaid-add":
+      return [`1. Only allowed changes: only ${change.target} changed, by adding the Mermaid flowchart block. Every other file still has its recorded hash. Show this with a diff.`, ...mermaid, `4. ${trace(change.listFile)}`];
   }
-}
-
-function workflowAllowed(change: Extract<Change, { kind: "workflow" }>): string {
-  const skill = change.link ? `SKILL.md differs only by the empty line and the line "${WORKFLOW_LINK}"` : "SKILL.md is unchanged";
-  const target = change.exists ? `${change.target} differs only by the block added at its end` : `${change.target} is new`;
-  return `${skill}, and ${target}`;
 }
 
 /** SHA-256 of text already read. No second read, so a device or a huge file cannot hang the host. */

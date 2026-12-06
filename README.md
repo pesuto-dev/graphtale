@@ -65,7 +65,7 @@ instructions become six source-linked steps. Select a step and choose **Open
 instruction** to jump to the source line. Flow refreshes on its own after you
 save the file. The viewer never writes the skill.
 
-![Complete six-step review in Compact view](assets/marketplace/procedure-analyse-ticket.png)
+![Complete six-step review in Compact view](assets/marketplace/procedure-numbered-review.png)
 
 Supported locations are listed in [docs/skill-locations.md](docs/skill-locations.md).
 
@@ -106,16 +106,9 @@ leaves `docs/media` out of the package. Publishing runs from the release workflo
 
 ## What the parser understands
 
-Flow recognizes numbered Markdown headings and numbered lists in common
-instruction sections, plus explicit P/N rows and arrows. The full rules and
-limits are in [parser coverage](docs/parser-coverage.md). Catalog is an
-inventory, not a second flow.
+Graphtale follows the open [agentskills.io](https://agentskills.io) skill layout (`.agents/skills`, `.github/skills`, `.cursor/skills`, `.claude/skills`, `.codex/skills`) and reads standard Markdown and Mermaid for Flow: **Mermaid flowcharts** (`flowchart` / `graph`) for branching workflows, plus numbered Markdown headings (`## 1.`, `## Step 1:`), numbered lists (`1.`), and Markdown checklists (`- [ ]`) in common workflow sections. Legacy `P/N` workflow blocks remain supported for backwards compatibility. The full rules and limits are in [parser coverage](docs/parser-coverage.md). Catalog is an inventory, not a second flow.
 
-The parser is conservative. Prose with `##` or `###` headings and no numbered
-list or P/N graph is shown as unordered steps (`heuristic: headings, no order`),
-with a short rewrite example in the diagnosis. Prose without those headings,
-examples, choices, loops, unsupported relationships, and ambiguous ordering can
-produce an empty or partial diagnosis. Read limits are in [file limits](docs/file-limits.md).
+The parser is conservative. Prose with `##` or `###` headings and no Mermaid flowchart, numbered list, or checklist is shown as unordered steps (`heuristic: headings, no order`), with a short rewrite example in the diagnosis. Prose without those headings, examples, choices, loops, unsupported relationships, and ambiguous ordering can produce an empty or partial diagnosis. Read limits are in [file limits](docs/file-limits.md).
 
 ## Privacy
 

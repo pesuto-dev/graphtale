@@ -120,6 +120,22 @@ description: Installed Claude plugin skill.
   });
 });
 
+describe("agentskills.io workspace roots", () => {
+  it("discovers workspace skills under .github/skills", () => {
+    const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "skill-gh-"));
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), "skill-home-"));
+    writeSkill(workspace, {
+      ".github/skills/copilot-review/SKILL.md": `---
+name: copilot-review
+description: Reviews changes in GitHub Copilot workspaces.
+---
+`,
+    });
+    const skills = discoverSkills({ workspaceFolders: [workspace], homedir: home });
+    expect(skills.map((skill) => skill.name)).toContain("copilot-review");
+  });
+});
+
 describe("skillLocationLabel", () => {
   it("shortens home paths and workspace-relative paths", () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), "skill-home-"));
@@ -136,5 +152,14 @@ describe("skillLocationLabel", () => {
         workspaceFolders: [workspace],
       }),
     ).toBe(".cursor/skills/bar");
+  });
+
+  it("is the path Copy Relative Path puts on the clipboard", () => {
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), "skill-copy-home-"));
+    const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "skill-copy-ws-"));
+    const root = path.join(workspace, ".agents", "skills", "demo");
+    expect(
+      skillLocationLabel(root, { workspaceFolders: [workspace], homedir: home }),
+    ).toBe(".agents/skills/demo");
   });
 });

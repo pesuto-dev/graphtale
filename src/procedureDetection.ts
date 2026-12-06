@@ -1,3 +1,4 @@
+import { extractMermaid } from "./procedureMermaid";
 import { extractPn } from "./procedurePn";
 import { conditionalWord, scanGroups, type DetectedStep, type StepGroup } from "./procedureScan";
 import { ENGLISH, type Vocabulary } from "./procedureVocabulary";
@@ -8,17 +9,26 @@ export type { DetectedStep } from "./procedureScan";
 
 const MAX_NAMED_STEPS = 4;
 
-export interface DetectedLink { from: number; to: number; label?: string; source: SourceRange }
+export interface DetectedLink {
+  from: number;
+  to: number;
+  label?: string;
+  inferred?: boolean;
+  source: SourceRange;
+}
+
 export interface Detection {
   steps: DetectedStep[];
   links: DetectedLink[];
   relationships: "explicit" | "unresolved";
-  sourceKind: "numbered headings" | "numbered list" | "P/N rows";
+  sourceKind: "Mermaid flowchart" | "numbered headings" | "numbered list" | "checklist" | "P/N rows";
   /** Named reasons a flow is partial. Empty when every drawn edge is explicit. */
   findings?: string[];
 }
 
 export function detectSteps(text: string, sourcePath: string, vocabulary: Vocabulary = ENGLISH): Detection | undefined {
+  const mermaid = extractMermaid(text, sourcePath, vocabulary);
+  if (mermaid) return mermaid;
   const usable = scanGroups(text, sourcePath, vocabulary);
   return usable.length > 0 ? detectionFromGroups(usable) : extractPn(text, sourcePath, vocabulary);
 }

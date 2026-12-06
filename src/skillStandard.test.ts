@@ -4,7 +4,6 @@ import * as path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { parseProcedure } from "./parseProcedure";
 import { CONDITIONAL } from "./procedureScan";
-import { WORKFLOW_LINK } from "./repairPlan";
 import { buildFixPrompt } from "./shared/protocol";
 
 // actions/checkout on Windows writes CRLF; compare with LF.
@@ -25,8 +24,8 @@ function examples(): Map<string, Record<string, string>> {
   return skills;
 }
 
-it("has examples for plain steps and for branches", () => {
-  expect([...examples().keys()]).toEqual(["plain", "branches"]);
+it("has examples for plain steps, checklists, and Mermaid branches", () => {
+  expect([...examples().keys()]).toEqual(["plain", "checklist", "branches"]);
 });
 
 it.each([...examples()])("parses the %s example as an explicit flow", (_name, files) => {
@@ -40,16 +39,15 @@ it.each([...examples()])("parses the %s example as an explicit flow", (_name, fi
   expect(diagnosis.confidence).toBe("high");
 });
 
-it("shows the same link line the repair plan asks for", () => {
-  expect(standard).toContain(WORKFLOW_LINK);
-});
-
 it("lists the same conditional words in the standard and the fix prompt", () => {
   const list = CONDITIONAL.source.replace(/^\\b\(|\)\\b$/g, "").split("|").join(", ");
   expect(standard.replace(/\s+/g, " ")).toContain(`whole words gets no edge into or out of it: ${list}.`);
-  expect(buildFixPrompt("demo", "Observed.")).toContain(`whole words gets no edge in or out: ${list}.`);
+  expect(buildFixPrompt("demo", "Observed.")).toContain(`whole words gets no edge into or out of it: ${list}.`);
 });
 
-it("points the fix prompt at the standard", () => {
-  expect(buildFixPrompt("demo", "Observed.")).toContain("docs/skill-standard.md");
+it("points the fix prompt at the standard and Mermaid", () => {
+  const prompt = buildFixPrompt("demo", "Observed.");
+  expect(prompt).toContain("docs/skill-standard.md");
+  expect(prompt).toContain("flowchart TD");
+  expect(prompt).not.toMatch(/P\/N ASCII graph/);
 });

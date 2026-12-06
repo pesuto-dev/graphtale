@@ -1,6 +1,6 @@
 ---
 name: support-handoff
-description: N5 support stack plus a handoff. Use when testing schema versus agent outgoing arrows without the full P/N gate.
+description: N5 support stack plus a handoff. Use when testing schema versus agent outgoing arrows without a full classify gate.
 ---
 
 # Support + handoff demo
