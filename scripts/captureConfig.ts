@@ -1,7 +1,8 @@
 import type { DemoKind } from "./demoWorkspace";
 
-export const DEMO_WIDTH = 1280;
-export const DEMO_HEIGHT = 800;
+/** Wide enough that, with the side bar hidden, Flow can keep ≥ 900px beside the editor. */
+export const DEMO_WIDTH = 1600;
+export const DEMO_HEIGHT = 900;
 /** Fixed recording length. The clip check still requires 10–15 seconds. */
 export const DEMO_DURATION_MS = 12_000;
 export const DEMO_LAUNCH_TIMEOUT_MS = 90_000;

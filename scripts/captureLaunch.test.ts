@@ -41,6 +41,9 @@ describe("writeUserSettings", () => {
     writeUserSettings(dir);
     const settings = fs.readFileSync(path.join(dir, "User", "settings.json"), "utf8");
     expect(settings).toContain("\"security.workspace.trust.enabled\": false");
+    expect(settings).toContain("\"editor.minimap.enabled\": false");
+    expect(settings).toContain("\"workbench.activityBar.location\": \"hidden\"");
+    expect(settings).toContain("\"workbench.panel.opensMaximized\": \"never\"");
     fs.rmSync(dir, { recursive: true, force: true });
   });
 });

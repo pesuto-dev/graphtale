@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { ffmpegMissingMessage, ffmpegProblem, paletteUse, screenRecordingDeniedMessage } from "./captureEncode";
+import { DEMO_HEIGHT, DEMO_WIDTH } from "./captureConfig";
+import {
+  ffmpegMissingMessage,
+  ffmpegProblem,
+  gifOutputSize,
+  gifScaleFilter,
+  paletteUse,
+  screenRecordingDeniedMessage,
+} from "./captureEncode";
 
 describe("ffmpegProblem", () => {
   it("names brew when ffmpeg is missing", () => {
@@ -16,6 +24,13 @@ describe("ffmpegProblem", () => {
 describe("screenRecordingDeniedMessage", () => {
   it("points at the macOS Screen Recording setting", () => {
     expect(screenRecordingDeniedMessage()).toMatch(/Privacy & Security > Screen Recording/);
+  });
+});
+
+describe("gifScaleFilter", () => {
+  it("scales a 1600 by 900 window to an 800 by 450 gif at 10 fps", () => {
+    expect(gifScaleFilter()).toBe("fps=10,scale=800:-1:flags=lanczos");
+    expect(gifOutputSize(DEMO_WIDTH, DEMO_HEIGHT)).toEqual({ width: 800, height: 450 });
   });
 });
 

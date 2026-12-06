@@ -28,6 +28,8 @@ const USER_SETTINGS = {
   "telemetry.telemetryLevel": "off",
   "workbench.colorTheme": "Default Dark Modern",
   "editor.minimap.enabled": false,
+  "workbench.activityBar.location": "hidden",
+  "workbench.panel.opensMaximized": "never",
   "workbench.tips.enabled": false,
   "extensions.ignoreRecommendations": true,
   "workbench.secondarySideBar.defaultVisibility": "hidden",
