@@ -30,7 +30,7 @@ Node 22 works. `engines` pins `vscode ^1.125.0` and does not pin Node. CI also r
 npm run preview
 ```
 
-Opens `/preview.html?view=flow` with real parser output (default `fixtures/analyse-ticket-pn`). Catalog:
+Opens `/preview.html?view=flow` with real parser output (default `fixtures/mermaid-branches`). Catalog:
 
 ```bash
 # or open http://localhost:5173/preview.html

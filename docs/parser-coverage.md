@@ -70,9 +70,10 @@ sections, the diagnosis names those headings with their lines and item counts
 instead of saying there is no numbered list, and says when those lists contain
 conditional wording.
 
-A numbered list or P/N graph still wins, including when it is found in a later
-candidate than a heading-only file. The Flow banner shows this rewrite so an
-author can turn the same prose into an ordered flow:
+A Mermaid flowchart, numbered list, checklist, or legacy P/N graph still wins,
+including when it is found in a later candidate than a heading-only file. The
+Flow banner shows this rewrite so an author can turn the same prose into an
+ordered flow:
 
 ```text
 Prose headings are not a procedure. Number the same work to get an ordered flow.
@@ -113,15 +114,18 @@ prompt asks the AI tool to create or extend it when the user chooses that option
 
 A partial or missing Flow carries a fix prompt. It states how Flow reads order and,
 before the general options, one repair chosen from the skill's structure: rename one
-heading, write a prefilled `references/workflow.md` skeleton with the link line that
-makes agents read it, or ask whether the skill has an order at all (prose, mode and
-router skills). It names who owns the file (plugin copy, skills CLI install, link,
-another copy with the same name), has the AI tool back up the skill folder to
-`~/.graphtale/backups/` before any edit, and ends edits with a verifier: file
-hashes, only the planned changes, P/N format and ids, and a source line for every
-row and label. The plan reads steps through the same scan as Flow.
+heading, rewrite towards standard Markdown (numbered lists, checklists, Step/Phase
+headings) or a Mermaid `flowchart TD`, or ask whether the skill has an order at all
+(prose, mode and router skills). It names who owns the file (plugin copy, skills CLI
+install, link, another copy with the same name), has the AI tool back up the skill
+folder to `~/.graphtale/backups/` before any edit, and ends edits with a verifier:
+file hashes, only the planned changes, Markdown/Mermaid structure (or legacy P/N as
+a silent fallback), and a source line for every row and label. The plan reads steps
+through the same scan as Flow.
 The target structure is the [skill structure standard](skill-standard.md); see
-[ADR 0011](adr/0011-repair-skills-to-a-standard.md).
+[ADR 0012](adr/0012-adopt-agentskills-and-mermaid.md) and
+[ADR 0013](adr/0013-fixture-and-docs-follow-agentskills.md). Ownership, backup, and
+verifier safeguards remain as in [ADR 0011](adr/0011-repair-skills-to-a-standard.md).
 
 ## Source and relationship evidence
 

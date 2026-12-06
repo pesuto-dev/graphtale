@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Skills sidebar row actions: **Copy Relative Path** and **Reveal Skill Folder** (hover inline icons and context menu). Paths match the tree description (`~.codex/skills/…` or workspace-relative).
+
+### Changed
+
+- The skill-standard and fix-prompt target is now agentskills Markdown (lists, checklists, Step/Phase headings) and Mermaid flowcharts per [ADR 0012](docs/adr/0012-adopt-agentskills-and-mermaid.md) and [ADR 0013](docs/adr/0013-fixture-and-docs-follow-agentskills.md). Legacy P/N remains a silent parser fallback; fixtures and docs follow that story.
+
 ## [0.3.2] - 2026-10-22
 
 ### Fixed

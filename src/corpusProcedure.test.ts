@@ -55,6 +55,46 @@ describe("analyse-ticket-pn golden flow", () => {
   });
 });
 
+describe("agentskills fixtures", () => {
+  const emptyHome = path.join(fixturesRoot, "empty-home");
+
+  it("parses mermaid-branches as high-confidence Mermaid with a merge", () => {
+    const result = parseProcedure({
+      skillRoot: path.join(fixturesRoot, "mermaid-branches"),
+      catalog: [],
+      homedir: emptyHome,
+    });
+    expect(result.diagnosis.confidence).toBe("high");
+    expect(result.diagnosis.message).toContain("Mermaid flowchart");
+    const gate = result.graph.nodes.find((n) => n.id === "step:S2");
+    expect(gate?.kind).toBe("gate");
+    const stepEdges = result.graph.edges.filter(
+      (e) => e.from.startsWith("step:") && e.to.startsWith("step:"),
+    );
+    expect(stepEdges).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ from: "step:S2", to: "step:S3", label: "yes" }),
+        expect.objectContaining({ from: "step:S2", to: "step:S4", label: "no" }),
+        expect.objectContaining({ from: "step:S3", to: "step:S5" }),
+        expect.objectContaining({ from: "step:S4", to: "step:S5" }),
+      ]),
+    );
+  });
+
+  it("parses checklist-release as high-confidence checklist Flow", () => {
+    const result = parseProcedure({
+      skillRoot: path.join(fixturesRoot, "checklist-release"),
+      catalog: [],
+      homedir: emptyHome,
+    });
+    expect(result.diagnosis.confidence).toBe("high");
+    expect(result.diagnosis.message).toContain("checklist");
+    const steps = result.graph.nodes.filter((n) => n.id.startsWith("step:"));
+    expect(steps).toHaveLength(3);
+    expect(result.graph.edges.filter((e) => e.from.startsWith("step:"))).toHaveLength(2);
+  });
+});
+
 describe("user-skills claude corpus", () => {
   const available = fs.existsSync(path.join(claudeCorpus, "analyse-ticket", "SKILL.md"));
 

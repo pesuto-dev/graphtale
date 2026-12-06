@@ -78,6 +78,21 @@ describe("extractMermaid", () => {
   });
 });
 
+it("reads quoted pipe labels that contain a vertical bar", () => {
+  const md = [
+    "```mermaid",
+    "flowchart TD",
+    '  A{Pick} -->|"Bug | Change"| B[Inspect]',
+    "  A -->|Question| C[Answer]",
+    "```",
+  ].join("\n");
+  const found = extractMermaid(md, "SKILL.md");
+  expect(found?.links.map((l) => [l.from, l.to, l.label])).toEqual([
+    [0, 1, "Bug | Change"],
+    [0, 2, "Question"],
+  ]);
+});
+
 describe("extractMermaid diagnostics and integration", () => {
   it("reports cycles and self-loops while keeping the rest of the DAG", () => {
     const md = [

@@ -82,6 +82,18 @@
         "title": "Refresh Skills",
         "icon": "$(refresh)",
         "category": "Graphtale"
+      },
+      {
+        "command": "graphtale.copySkillPath",
+        "title": "Copy Relative Path",
+        "icon": "$(copy)",
+        "category": "Graphtale"
+      },
+      {
+        "command": "graphtale.revealSkill",
+        "title": "Reveal Skill Folder",
+        "icon": "$(folder-opened)",
+        "category": "Graphtale"
       }
     ],
     "menus": {
@@ -109,6 +121,28 @@
           "command": "graphtale.refreshTree",
           "when": "view == graphtale.skills",
           "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "graphtale.copySkillPath",
+          "when": "view == graphtale.skills && viewItem == skill",
+          "group": "inline@1"
+        },
+        {
+          "command": "graphtale.revealSkill",
+          "when": "view == graphtale.skills && viewItem == skill",
+          "group": "inline@2"
+        },
+        {
+          "command": "graphtale.copySkillPath",
+          "when": "view == graphtale.skills && viewItem == skill",
+          "group": "1_actions@1"
+        },
+        {
+          "command": "graphtale.revealSkill",
+          "when": "view == graphtale.skills && viewItem == skill",
+          "group": "1_actions@2"
         }
       ]
     },

@@ -46,8 +46,10 @@ const IGNORED_LINE = /^(?:%%|subgraph\b|end\b|direction\b|classDef\b|class\s|sty
 const NODE_ID = /^[A-Za-z_][A-Za-z0-9_-]*$/;
 
 // Matches Mermaid arrows with optional inline or pipe labels:
-// `-->`, `--->`, `==>`, `->`, `-.->`, `-..->`, `-- label -->`, `-. label .->`, `-->|label|`
-const ARROW_PATTERN = /(?:--\s+([^-\n]+?)\s+-->|-\.\s+([^.\n]+?)\s+\.->|==\s+([^=\n]+?)\s+==>|(-\.+->|-{2,}>|==+>|->)(?:\s*\|([^|\n]+)\|)?)/g;
+// `-->`, `--->`, `==>`, `->`, `-.->`, `-..->`, `-- label -->`, `-. label .->`,
+// `-->|label|`, `-->|"label with | pipes"|`, `-->|'same'|`
+const ARROW_PATTERN =
+  /(?:--\s+([^-\n]+?)\s+-->|-\.\s+([^.\n]+?)\s+\.->|==\s+([^=\n]+?)\s+==>|(-\.+->|-{2,}>|==+>|->)(?:\s*\|(?:"([^"]*)"|'([^']*)'|([^|\n]+))\|)?)/g;
 
 /** Extract a Mermaid flowchart (`flowchart` / `graph`) outside skip sections. */
 export function extractMermaid(
@@ -242,7 +244,14 @@ function parseArrowChain(input: ArrowChainInput): void {
 }
 
 function arrowInfo(match: RegExpMatchArray): { label?: string; inferred: boolean } {
-  const groups: (string | undefined)[] = [match.at(1), match.at(2), match.at(3), match.at(5)];
+  const groups: (string | undefined)[] = [
+    match.at(1),
+    match.at(2),
+    match.at(3),
+    match.at(5),
+    match.at(6),
+    match.at(7),
+  ];
   const rawLabel = groups.find((value): value is string => value !== undefined && value.length > 0);
   const label = rawLabel ? cleanLabel(rawLabel) : undefined;
   const dashedInline = (match.at(2) ?? "").length > 0;

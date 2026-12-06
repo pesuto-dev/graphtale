@@ -106,6 +106,8 @@ export function defaultFixtureRoots(repoRoot: string): {
     extraSkillRoots: [
       path.join(fixtures, "analyse-ticket"),
       path.join(fixtures, "analyse-ticket-pn"),
+      path.join(fixtures, "mermaid-branches"),
+      path.join(fixtures, "checklist-release"),
       ...extraRootsFromTree(path.join(fixtures, "public-skills")),
       ...extraRootsFromTree(path.join(fixtures, "demo-skills")),
       ...extraRootsFromTree(path.join(fixtures, "parser-regressions")),

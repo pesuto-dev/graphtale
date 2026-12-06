@@ -65,7 +65,7 @@ instructions become six source-linked steps. Select a step and choose **Open
 instruction** to jump to the source line. Flow refreshes on its own after you
 save the file. The viewer never writes the skill.
 
-![Complete six-step review in Compact view](assets/marketplace/procedure-analyse-ticket.png)
+![Complete six-step review in Compact view](assets/marketplace/procedure-numbered-review.png)
 
 Supported locations are listed in [docs/skill-locations.md](docs/skill-locations.md).
 

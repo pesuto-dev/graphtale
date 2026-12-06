@@ -153,4 +153,13 @@ describe("skillLocationLabel", () => {
       }),
     ).toBe(".cursor/skills/bar");
   });
+
+  it("is the path Copy Relative Path puts on the clipboard", () => {
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), "skill-copy-home-"));
+    const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "skill-copy-ws-"));
+    const root = path.join(workspace, ".agents", "skills", "demo");
+    expect(
+      skillLocationLabel(root, { workspaceFolders: [workspace], homedir: home }),
+    ).toBe(".agents/skills/demo");
+  });
 });

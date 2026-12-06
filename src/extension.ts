@@ -34,8 +34,33 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand("graphtale.refreshTree", () => {
       tree.refresh();
     }),
+    vscode.commands.registerCommand("graphtale.copySkillPath", async (skill?: CatalogSkill) => {
+      await copySkillRelativePath(skill);
+    }),
+    vscode.commands.registerCommand("graphtale.revealSkill", async (skill?: CatalogSkill) => {
+      await revealSkillFolder(skill);
+    }),
     vscode.workspace.onDidChangeWorkspaceFolders(() => tree.refresh()),
   );
+}
+
+async function copySkillRelativePath(skill?: CatalogSkill): Promise<void> {
+  if (!skill?.rootPath) {
+    return;
+  }
+  const text = skillLocationLabel(skill.rootPath, {
+    workspaceFolders: workspaceFolderPaths(),
+    homedir: os.homedir(),
+  });
+  await vscode.env.clipboard.writeText(text);
+  void vscode.window.setStatusBarMessage(`Copied ${text}`, 2500);
+}
+
+async function revealSkillFolder(skill?: CatalogSkill): Promise<void> {
+  if (!skill?.rootPath) {
+    return;
+  }
+  await vscode.commands.executeCommand("revealFileInOS", vscode.Uri.file(skill.rootPath));
 }
 
 export function deactivate(): void {}
@@ -127,6 +152,9 @@ class SkillTreeProvider implements vscode.TreeDataProvider<CatalogSkill>, vscode
     item.tooltip = element.description
       ? `${element.description}\n${element.rootPath}`
       : element.rootPath;
+    item.contextValue = "skill";
+    item.resourceUri = vscode.Uri.file(element.rootPath);
+    item.iconPath = new vscode.ThemeIcon("folder");
     item.command = {
       command: "graphtale.openSkill",
       title: "Open skill",

@@ -1,20 +1,27 @@
 # Compact / Flow demo skills
 
-Synthetic skills that hit layout shapes the golden `analyse-ticket-pn` fixture does not cover on its own. Parser input only; Graphtale never writes these files. Compact must stay generic: same DAG as Flow LR, no invented edges, no overlapping chips.
+Synthetic skills that hit layout shapes the Mermaid preview fixture
+(`fixtures/mermaid-branches`) does not cover on its own. Parser input only;
+Graphtale never writes these files. Compact must stay generic: same DAG as Flow
+LR, no invented edges, no overlapping chips.
+
+Demos use Mermaid `flowchart TD` blocks or numbered lists. Legacy P/N goldens
+live under `fixtures/analyse-ticket-pn` and `fixtures/parser-regressions/pn-cooking`
+only.
 
 | Folder | Shape | What to look at |
 | --- | --- | --- |
 | `long-linear/` | 12 numbered First Steps | Wrap across three runtime rows; entry is SKILL.md only |
 | `odd-wrap/` | 5 First Steps | Wrap with a short last row (4 + 1) |
-| `pn-chain/` | Long P/N script chain | Wrap that starts from SKILL → workflow.md |
+| `mermaid-chain/` | Long Mermaid script chain | Wrap that starts from SKILL → workflow.md |
 | `agents-chain/` | Sequential this-loop / agent | Agent chips, no script spine |
-| `pair-fanout/` | Two N2 branches → merge | Smallest stack (2) |
-| `wide-fanout/` | Five N2 branches → merge → wrap | Tall stack, then wrap to pack |
-| `fanout-open/` | N2 branches, no merge | Stack as last runtime column |
-| `gate-skip/` | Question gate, no N2 | `Question` skip vs `Bug \| Change` |
-| `gate-and-fanout/` | N2 pair + Question gate | Stack and skip on one graph |
-| `support-handoff/` | Schema + template + N5v + handoff | Right-side arrows into N6, dashed handoff |
-| `pair-support/` | Schema + N5v only | Two-high support stack still joins N6 |
+| `pair-fanout/` | Two parallel branches → merge | Smallest stack (2) |
+| `wide-fanout/` | Five parallel branches → merge → wrap | Tall stack, then wrap to pack |
+| `fanout-open/` | Parallel branches, no merge | Stack as last runtime column |
+| `gate-skip/` | Question gate, no parallel pair | `Question` skip vs `Bug \| Change` |
+| `gate-and-fanout/` | Parallel pair + Question gate | Stack and skip on one graph |
+| `support-handoff/` | Schema + template + review step | Right-side arrows into check; no invented handoff edge |
+| `pair-support/` | Schema + review step only | Two-high support stack still joins check |
 
 Preview (read-only, same as the extension):
 
