@@ -21,6 +21,7 @@ export default tseslint.config(
       "dist/**",
       "node_modules/**",
       "coverage/**",
+      ".vscode-test/**",
       "webview/preview-data.json",
       "**/*.vsix",
     ],

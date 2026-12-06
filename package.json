@@ -221,6 +221,7 @@
     "validate": "npx tsx scripts/validate-skills.ts",
     "screenshots": "npm run compile:webview && npx tsx scripts/capture-marketplace-screenshots.ts",
     "screenshots:demos": "npx tsx scripts/capture-marketplace-screenshots.ts --demos",
+    "demo:gif": "npm run compile && npx tsx scripts/capture-demo-gif.ts",
     "package": "vsce package --no-dependencies"
   },
   "dependencies": {
@@ -241,6 +242,7 @@
     "@types/react-dom": "^18.3.5",
     "@types/vscode": "^1.125.0",
     "@vitejs/plugin-react": "^4.3.4",
+    "@vscode/test-electron": "^3.1.0",
     "@vscode/vsce": "^4.0.0",
     "esbuild": "^0.25.2",
     "eslint": "^10.12.0",

@@ -1,107 +1,151 @@
-import { spawnSync } from "node:child_process";
-import { chromium, type Browser, type Frame, type Locator, type Page } from "playwright";
+import type { Frame, Locator, Page } from "playwright";
+import { chromium } from "playwright";
+import { commandChord } from "./captureConfig";
+import type { WindowBounds } from "./captureWindow";
 import { pointerCenter } from "./demoClip";
+import type { DemoPlan } from "./demoWorkspace";
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
+const HOLD_EDITOR_MS = 700;
+const HOLD_FLOW_MS = 1600;
+const HOLD_LINKS_MS = 1400;
+const HOLD_NEXT_MS = 900;
+const HOLD_SOURCE_MS = 1800;
+const POINTER_MS = 180;
 
 export async function connectWorkbench(cdpUrl: string): Promise<Page> {
   const browser = await chromium.connectOverCDP(cdpUrl);
-  const page = workbenchPage(browser);
-  page.setDefaultTimeout(8000);
+  const page = await waitForWorkbench(browser);
+  page.setDefaultTimeout(20_000);
   return page;
 }
 
-export async function prepareWorkbench(page: Page, display: string): Promise<void> {
+export async function prepareWorkbench(page: Page): Promise<void> {
+  await page.bringToFront();
+  await page.locator(".monaco-workbench").waitFor({ timeout: 30_000 });
   await dismissSignIn(page);
-  await showExplorer(page);
-  await runPalette(page, display, "Close All Editors", "Close All Editors");
-  await page.keyboard.press("Escape");
-  await page.locator(".quick-input-widget").waitFor({ state: "hidden", timeout: 3000 });
-  await sleep(250);
+  await warmCommand(page);
+  await runPalette(page, "Close All Editors", "Close All Editors", false);
+  await dismissPalette(page);
 }
 
-export async function playDemo(page: Page, display: string): Promise<void> {
+export async function fitWorkbenchWindow(page: Page, size: { width: number; height: number }): Promise<WindowBounds> {
+  await page.evaluate(({ width, height }) => {
+    window.moveTo(40, 40);
+    window.resizeTo(width, height);
+  }, size);
+  await sleep(200);
+  return readWindowBounds(page, size);
+}
+
+/** Opens Flow, shows the diagnosis strip and From/Next, then jumps to the source line. */
+export async function playDemo(page: Page, plan: DemoPlan): Promise<void> {
   await openSkillFile(page);
   await hideSidebar(page);
-  const frame = await openFlow(page, display);
-  await highlightCompareEdits(frame, display);
+  const frame = await openFlow(page);
+  await showFlow(frame, plan);
+  await showConnections(page, frame, plan);
+  await jumpToSource(page, frame);
 }
 
-function workbenchPage(browser: Browser): Page {
+async function waitForWorkbench(browser: { contexts: () => { pages: () => Page[] }[] }): Promise<Page> {
+  const started = Date.now();
+  while (Date.now() - started < 30_000) {
+    const page = workbenchPage(browser);
+    if (page) return page;
+    await sleep(200);
+  }
+  throw new Error("VS Code workbench was not on the debugging port");
+}
+
+function workbenchPage(browser: { contexts: () => { pages: () => Page[] }[] }): Page | undefined {
   const pages = browser.contexts().flatMap((context) => context.pages());
-  const page = pages.find((item) => item.url().includes("workbench"));
-  if (!page) throw new Error("VS Code workbench was not on the debugging port");
-  return page;
+  return pages.find((item) => item.url().includes("workbench"));
 }
 
 async function dismissSignIn(page: Page): Promise<void> {
   const skip = page.getByText("Continue without Signing In");
-  const count = await skip.count();
-  if (count === 0) return;
+  if (await skip.count() === 0) return;
   await skip.first().click();
   await sleep(500);
 }
 
-async function showExplorer(page: Page): Promise<void> {
-  const explorer = page.getByRole("treeitem", { name: ".cursor" });
-  const count = await explorer.count();
-  if (count > 0) return;
-  await page.keyboard.press("Control+B");
+async function warmCommand(page: Page): Promise<void> {
+  await page.keyboard.press("Escape");
+  await page.keyboard.press(commandChord(process.platform, "palette"));
+  await page.locator(".quick-input-widget").waitFor({ state: "visible" });
+  await page.keyboard.type("Agent Skill Flow", { delay: 20 });
+  await page.getByText("Graphtale: Open Agent Skill Flow", { exact: true }).waitFor();
+  await dismissPalette(page);
 }
 
-async function runPalette(page: Page, display: string, query: string, label: string): Promise<void> {
+async function runPalette(page: Page, query: string, label: string, exact: boolean): Promise<void> {
   await page.keyboard.press("Escape");
   await sleep(120);
-  await page.keyboard.press("Control+Shift+P");
-  await sleep(280);
+  await page.keyboard.press(commandChord(process.platform, "palette"));
+  await page.locator(".quick-input-widget").waitFor({ state: "visible" });
   await page.keyboard.type(query, { delay: 28 });
-  await sleep(320);
-  const item = page.getByText(label, { exact: false }).first();
-  await movePointer(item, display);
-  await item.click();
+  const item = page.getByText(label, { exact }).first();
+  await item.waitFor();
+  await pointAndClick(page, item);
+}
+
+async function dismissPalette(page: Page): Promise<void> {
+  await page.keyboard.press("Escape");
+  const palette = page.locator(".quick-input-widget");
+  if (await palette.isVisible()) {
+    await palette.waitFor({ state: "hidden", timeout: 3000 });
+  }
 }
 
 async function openSkillFile(page: Page): Promise<void> {
-  await page.keyboard.press("Control+P");
-  await sleep(350);
-  await page.keyboard.type("SKILL.md", { delay: 70 });
-  await sleep(450);
+  await page.keyboard.press(commandChord(process.platform, "quickOpen"));
+  await page.locator(".quick-input-widget").waitFor({ state: "visible" });
+  await sleep(200);
+  await page.keyboard.type("SKILL.md", { delay: 50 });
+  await sleep(300);
   await page.keyboard.press("Enter");
-  await sleep(1000);
+  await page.locator(".editor").first().waitFor();
+  await sleep(HOLD_EDITOR_MS);
 }
 
 async function hideSidebar(page: Page): Promise<void> {
-  const sidebar = page.getByRole("button", { name: "Toggle Primary Side Bar (Ctrl+B)" });
-  const count = await sidebar.count();
-  if (count === 0) return;
-  await sidebar.first().click();
-  await sleep(300);
+  const explorer = page.getByRole("treeitem", { name: ".cursor" });
+  if (await explorer.count() === 0) return;
+  await page.keyboard.press(commandChord(process.platform, "sidebar"));
+  await sleep(250);
 }
 
-async function openFlow(page: Page, display: string): Promise<Frame> {
-  await page.keyboard.press("Control+Shift+P");
-  await sleep(300);
-  await page.keyboard.type("Agent Skill Flow", { delay: 42 });
-  await sleep(400);
-  const command = page.getByText("Graphtale: Open Agent Skill Flow", { exact: true });
-  await movePointer(command, display);
-  await command.click();
-  const frame = await flowFrame(page);
-  await sleep(1500);
-  return frame;
+async function openFlow(page: Page): Promise<Frame> {
+  await runPalette(page, "Agent Skill Flow", "Graphtale: Open Agent Skill Flow", true);
+  return flowFrame(page);
 }
 
-async function highlightCompareEdits(frame: Frame, display: string): Promise<void> {
-  const step = frame.locator(".react-flow__node", { hasText: "Compare edits" }).first();
-  await movePointer(step, display);
-  await step.click({ force: true });
-  await sleep(650);
+async function showFlow(frame: Frame, plan: DemoPlan): Promise<void> {
+  await frame.locator(".react-flow__node").first().waitFor();
+  if (!plan.expectsDiagnosis) {
+    await sleep(HOLD_FLOW_MS);
+    return;
+  }
+  await frame.locator(".diagnosis-banner").waitFor();
+  await frame.getByText("Partial flow", { exact: true }).waitFor();
+  await sleep(HOLD_FLOW_MS);
+}
+
+async function showConnections(page: Page, frame: Frame, plan: DemoPlan): Promise<void> {
+  const step = frame.locator(".react-flow__node", { hasText: plan.stepLabel }).first();
+  await pointAndClick(page, step);
+  await frame.getByText("From", { exact: true }).waitFor();
+  await frame.getByText("Next", { exact: true }).waitFor();
+  await sleep(HOLD_LINKS_MS);
+  const next = frame.locator(".inspector-nav-btn", { hasText: plan.nextLabel }).first();
+  await pointAndClick(page, next);
+  await sleep(HOLD_NEXT_MS);
+}
+
+async function jumpToSource(page: Page, frame: Frame): Promise<void> {
   const open = frame.getByRole("button", { name: "Open instruction" });
-  await movePointer(open, display);
-  await open.click();
-  await sleep(3800);
+  await pointAndClick(page, open);
+  await sleep(HOLD_SOURCE_MS);
 }
 
 async function flowFrame(page: Page): Promise<Frame> {
@@ -121,25 +165,60 @@ async function firstNodeFrame(frames: Frame[]): Promise<Frame | undefined> {
 }
 
 async function hasFlowNodes(frame: Frame): Promise<boolean> {
-  if (!frame.url().includes("index.html")) return false;
+  if (!frame.url().startsWith("vscode-webview://")) return false;
   const count = await frame.locator("#root .react-flow__node").count();
   return count > 0;
 }
 
-function exitStatus(status: number | null): string {
-  if (status === null) return "null";
-  return String(status);
-}
-
-async function movePointer(locator: Locator, display: string): Promise<void> {
+async function pointAndClick(page: Page, locator: Locator): Promise<void> {
   const box = await locator.boundingBox();
   if (!box) throw new Error("Recording target is not visible: bounding box is missing.");
-  const center = pointerCenter(box);
-  const result = spawnSync("xdotool", ["mousemove", "--sync", String(center.x), String(center.y)], {
-    stdio: "ignore",
-    env: { ...process.env, DISPLAY: display },
-  });
-  if (result.error) throw new Error(`xdotool failed: ${result.error.message}`);
-  if (result.status !== 0) throw new Error(`xdotool exited ${exitStatus(result.status)}`);
-  await sleep(220);
+  await showPointer(page, pointerCenter(box));
+  await sleep(POINTER_MS);
+  await locator.click({ force: true });
+}
+
+async function showPointer(page: Page, point: { x: number; y: number }): Promise<void> {
+  await page.evaluate(({ x, y }) => {
+    const id = "graphtale-demo-pointer";
+    let dot = document.getElementById(id);
+    if (!dot) {
+      dot = document.createElement("div");
+      dot.id = id;
+      dot.setAttribute(
+        "style",
+        "position:fixed;left:0;top:0;z-index:2147483647;width:18px;height:18px;margin:-2px 0 0 -2px;border-radius:50%;border:2px solid #f4f1ea;background:#c6f135;box-shadow:0 0 0 2px #111;pointer-events:none;",
+      );
+      document.documentElement.appendChild(dot);
+    }
+    dot.style.transform = `translate(${String(x)}px, ${String(y)}px)`;
+  }, point);
+}
+
+async function readWindowBounds(page: Page, size: { width: number; height: number }): Promise<WindowBounds> {
+  const box = await page.evaluate(() => ({
+    x: window.screenX,
+    y: window.screenY,
+    width: window.outerWidth,
+    height: window.outerHeight,
+  }));
+  const bounds = {
+    x: numberOr(box.x, 40),
+    y: numberOr(box.y, 40),
+    width: numberOr(box.width, size.width),
+    height: numberOr(box.height, size.height),
+  };
+  if (bounds.width < 100 || bounds.height < 100) {
+    throw new Error("VS Code did not report its window size.");
+  }
+  return bounds;
+}
+
+function numberOr(value: unknown, fallback: number): number {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  return fallback;
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
