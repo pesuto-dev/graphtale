@@ -17,12 +17,16 @@ export function buildStepGraph(
   const nodes: SkillNode[] = detection.steps.map((step, index) => {
     const resource = step.resource ?? step.body;
     const resourcePath = resolve(resource, step.source.path);
-    const kind = kindForResource(resource);
-    const baseId = detection.sourceKind === "P/N rows" ? `step:${step.display}` : `step:${String(index + 1)}`;
+    const kind = step.isGate ? "gate" : kindForResource(resource);
+    const usesId = detection.sourceKind === "P/N rows" || detection.sourceKind === "Mermaid flowchart";
+    const baseId = usesId ? `step:${step.display}` : `step:${String(index + 1)}`;
     const id = usedIds.has(baseId) ? `${baseId}:${String(index + 1)}` : baseId;
     usedIds.add(id);
+    const label = detection.sourceKind === "Mermaid flowchart"
+      ? plainTitle(step.title)
+      : `${step.display}. ${plainTitle(step.title)}`;
     return {
-      id, label: `${step.display}. ${plainTitle(step.title)}`, kind,
+      id, label, kind,
       path: step.source.path, source: step.source,
       resourcePath,
       summary: firstLine(step.body) || step.title, excerpt: step.body.slice(0, 4000), uses: [],
@@ -31,7 +35,9 @@ export function buildStepGraph(
   });
   const edges: SkillEdge[] = detection.links.map(link => ({
     from: nodes[link.from].id, to: nodes[link.to].id, label: link.label,
-    relationship: "explicit", source: link.source,
+    relationship: link.inferred ? "inferred" : "explicit",
+    ...(link.inferred ? { inferred: true, confidence: "low" as const } : {}),
+    source: link.source,
   }));
   for (const node of nodes) {
     const outgoing = edges.filter(edge => edge.from === node.id);

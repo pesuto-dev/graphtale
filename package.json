@@ -132,7 +132,7 @@
     "viewsWelcome": [
       {
         "view": "graphtale.skills",
-        "contents": "No Agent Skills found here.\nOpen a SKILL.md from the explorer, or add a skill under `.cursor/skills`, `.claude/skills`, `.codex/skills`, or `.agents/skills` (workspace or home).\n[Open Agent Skill Flow](command:graphtale.openViewer)"
+        "contents": "No Agent Skills found here.\nOpen a SKILL.md from the explorer, or add a skill under `.agents/skills`, `.github/skills`, `.cursor/skills`, `.claude/skills`, or `.codex/skills` (workspace or home).\n[Open Agent Skill Flow](command:graphtale.openViewer)"
       }
     ]
   },

@@ -57,6 +57,10 @@ interface BuiltHeadingGraph {
   warnings: string[];
 }
 
+function isExcludedHeading(level: number, title: string, parents: HeadingParent[], vocabulary: Vocabulary): boolean {
+  return (level > 1 && vocabulary.isSkipSection(title)) || parents.some((parent) => parent.excluded);
+}
+
 /** Level-2 and level-3 headings, in source order, outside excluded sections and fences. */
 export function detectUnorderedHeadings(text: string, vocabulary: Vocabulary): HeadingHit[] {
   const visible = visibleLines(text, false, vocabulary);
@@ -69,7 +73,7 @@ export function detectUnorderedHeadings(text: string, vocabulary: Vocabulary): H
     const level = heading.level;
     popParentsAtOrAbove(parents, level);
     const title = heading.title.replace(/\*\*/g, "").trim();
-    const excluded = vocabulary.isSkipSection(heading.title) || parents.some((parent) => parent.excluded);
+    const excluded = isExcludedHeading(level, heading.title, parents, vocabulary);
     parents.push({ level, excluded });
     if (excluded || !title || (level !== 2 && level !== 3)) continue;
     let end = i + 1;
@@ -106,21 +110,15 @@ export function procedureFromHeadings(args: HeadingArgs): HeadingResult | undefi
 
 const MAX_NAMED_LISTS = 4;
 
-/** Steps Flow skipped: lists under headings that are not step sections, and "Step 1:" headings. */
+/** Steps Flow skipped: lists under headings that are not step sections. */
 function unreadDetail(fileName: string, lists: NumberedList[]): string {
-  const plain = lists.filter((list) => !list.stepLike);
-  const stepLike = lists.filter((list) => list.stepLike);
   const parts: string[] = [];
-  if (plain.length > 0) {
-    const named = plain.map((list) => `"${list.heading}" (line ${String(list.line)}, ${String(list.items.length)} items)`);
-    parts.push(`${fileName} has numbered lists under headings Flow does not read as steps: ${nameFirst(named, MAX_NAMED_LISTS)}. A step heading must start with a recognized name, for example "Workflow: …".`);
-  }
-  if (stepLike.length > 0) {
-    const named = stepLike.map((list) => `under "${list.heading}" (from line ${String(list.items[0]?.line ?? list.line)}, ${String(list.items.length)} steps)`);
-    parts.push(`${fileName} numbers headings as "Step 1:" or "Phase 1:" ${nameFirst(named, MAX_NAMED_LISTS)}; Flow reads numbered headings only in the form "1. Title".`);
+  if (lists.length > 0) {
+    const named = lists.map((list) => `"${list.heading}" (line ${String(list.line)}, ${String(list.items.length)} items)`);
+    parts.push(`${fileName} has step lists under headings Flow does not read as steps: ${nameFirst(named, MAX_NAMED_LISTS)}. A step heading starts or ends with a recognized name, for example "Workflow: …".`);
   }
   if (lists.some((list) => list.items.some((item) => item.condition))) {
-    parts.push("These steps also contain conditional wording, so renaming alone leaves steps without edges; state the order in references/workflow.md.");
+    parts.push("These steps also contain conditional wording, so renaming alone leaves steps without edges; add a Mermaid flowchart TD block.");
   }
   return parts.join(" ");
 }
@@ -131,7 +129,7 @@ function diagnosisFor(skillName: string, fileName: string, count: number, lists:
     `${HEADING_HEURISTIC}.`,
     lists.length > 0
       ? unreadDetail(fileName, lists)
-      : `${fileName} has ${String(count)} markdown ${noun} (##/###) and no numbered list or P/N steps.`,
+      : `${fileName} has ${String(count)} markdown ${noun} (##/###) and no Mermaid flowchart, numbered list, or checklist.`,
     "Each heading is an unordered step linked to its source line.",
     "No edge between these steps states an execution order.",
   ].join(" ");

@@ -12,12 +12,14 @@ export interface Vocabulary {
   languages: string[];
 }
 
-const ENGLISH_STEPS = new RegExp(`^(${STEP_SECTION_HEADINGS.join("|")})(?:\\b|$)`, "i");
+const ENGLISH_STEPS_PREFIX = new RegExp(`^(${STEP_SECTION_HEADINGS.join("|")})(?:\\b|$)`, "i");
+const ENGLISH_STEPS_SUFFIX = /\b(workflow|procedure|instructions|steps|process|execution|checklist)(?:\s*\([^)]*\))?\s*$/i;
 const ENGLISH_SKIP = /\b(examples?|alternatives?|options?|appendix|notes|reference|choices)\b/i;
 const LANGUAGES_LIMIT_BYTES = 64 * 1024;
 
 export const ENGLISH: Vocabulary = {
-  isStepSection: title => ENGLISH_STEPS.test(title),
+  isStepSection: title =>
+    !ENGLISH_SKIP.test(title) && (ENGLISH_STEPS_PREFIX.test(title) || ENGLISH_STEPS_SUFFIX.test(title)),
   isSkipSection: title => ENGLISH_SKIP.test(title),
   languages: [],
 };

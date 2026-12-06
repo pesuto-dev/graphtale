@@ -5,18 +5,11 @@ observe execution. Parsing never writes skill files.
 
 ## Supported structure
 
-- Numbered Markdown headings at levels 2–6. Sibling headings form a sequence;
-  nested headings belong to their enclosing step. Unnumbered section boundaries
-  end that sequence. Separate groups stay disconnected and receive partial coverage.
-- Unindented numbered lists under Instructions, First Steps, Workflow, Procedure,
-  Operations, Steps, Bootstrap, How it runs, Usage, or Getting started. A bare list
-  before any heading is also supported. Nested list items remain instruction text.
-- Repeated Markdown `1.` items have separate internal IDs and retain their displayed
-  numbers. Titles and source order are preserved.
-- P/N rows in workflow.md, operations.md, or a document with a Workflow heading.
-  Plain text and unlabelled/text/plaintext/workflow fences are accepted. Programming
-  and Markdown example fences are ignored. P/N rows alone have unresolved order:
-  identifiers, indentation, roles and resource names never imply a branch.
+- Standard **Mermaid flowcharts** (` ```mermaid ` starting with `flowchart` or `graph`, e.g. `flowchart TD`) in `SKILL.md` or a linked `workflow.md`, outside skip sections. Supports node shapes (`[...]`, `(...)`, `([...])`, `{...}` as validation gates), explicit (`-->`) and inferred (`-.->`) edges, labelled branches (`-->|label|`, `-- label -->`), chains (`A --> B --> C`), ampersand fan-out/join (`A & B --> C`), and `subgraph ... end`. Non-flowchart Mermaid types (`sequenceDiagram`, `classDiagram`, `erDiagram`, etc.) are ignored. Cycles, self-loops, and disconnected nodes produce partial coverage with named source-line findings.
+- Numbered Markdown headings (`## 1. Title`) and `Step 1:` / `Phase 1:` / `Stage 1:` / `Gate 1:` headings at levels 2–6. Sibling headings form a sequence; nested headings belong to their enclosing step. Unnumbered section boundaries end that sequence. Separate groups stay disconnected and receive partial coverage.
+- Unindented numbered lists (`1.`) and Markdown checklists (`- [ ]`) under sections starting or ending with Workflow, First Steps, Procedure, Bootstrap, How it runs, Operations, Instructions, Usage, Steps, Getting started, Process, Execution, or Checklist (unless the heading contains a skip word). A bare list before any heading is also supported. Nested list items remain instruction text.
+- Repeated Markdown `1.` items have separate internal IDs and retain their displayed numbers. Titles and source order are preserved.
+- Legacy `P/N` rows in `workflow.md`, `operations.md`, or a document with a `Workflow` heading remain supported as a silent backwards-compatible fallback (see ADR 0012; new repairs target standard Markdown and Mermaid instead).
 - Exact standalone arrow statements such as `N1 -> N2` or
   `N3 -> N5 (Question)` express P/N relationships. Multiple outgoing arrows express
   a fork; labels belong to their stated arrows. Arrows to absent or duplicate IDs,

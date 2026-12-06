@@ -6,27 +6,35 @@ import type { SourceRange } from "./shared/protocol";
 export const CONDITIONAL = /\b(if|otherwise|unless|parallel|concurrently|alternatively|choose one|one of|go to|skip|repeat|until)\b/i;
 
 const NUMBERED = /^(\d+[a-z]?)\.\s+(.+)$/i;
-/** Also "Step 1: Gather" and "Phase 2 — Fix"; only the repair plan reads these. */
-const STEP_NUMBERED = /^(?:(?:step|phase|stage|gate)\s+)?(\d+[a-z]?)(?:\.|\s*[:—–-])\s+(.+)$/i;
+/** Also "Step 1: Gather" and "Phase 2 — Fix", common across agentskills.io skills. */
+const STEP_NUMBERED = /^(?:step|phase|stage|gate)\s+(\d+[a-z]?)(?:\.|\s*[:—–-])\s+(.+)$/i;
 const LIST_ITEM = /^(\d+[a-z]?)\.\s+(.*\S)\s*$/i;
+const CHECKLIST_ITEM = /^[-*]\s+\[[ xX]\]\s+(.*\S)\s*$/;
 
-export interface DetectedStep { display: string; title: string; body: string; source: SourceRange; resource?: string }
+export interface DetectedStep {
+  display: string;
+  title: string;
+  body: string;
+  source: SourceRange;
+  resource?: string;
+  isGate?: boolean;
+}
 
 /** The heading a group sits under. */
 export interface Section { title: string; line: number; level: number }
 
 export interface StepGroup {
   steps: DetectedStep[];
-  kind: "numbered headings" | "numbered list";
+  kind: "numbered headings" | "numbered list" | "checklist";
   ambiguous?: boolean;
   section?: Section;
-  /** Numbered as "Step 1:" rather than "1."; Flow never reads these. */
+  /** Numbered as "Step 1:" / "Phase 1:" rather than "1.". */
   stepLike?: boolean;
 }
 
 /**
- * Options for the repair plan only. Flow always scans with none, so what it draws never changes.
- * `everySection` reads lists under any heading that is not skipped; `stepHeadings` reads "Step 1:" headings.
+ * Options for the repair plan only. Flow always scans with none.
+ * `everySection` reads lists under any heading that is not skipped.
  */
 export interface ScanOptions { everySection?: boolean; stepHeadings?: boolean }
 
@@ -44,7 +52,7 @@ interface NumberedScan {
   options: ScanOptions;
 }
 
-/** Numbered lists and numbered headings as Flow reads them, grouped and with step bodies. */
+/** Numbered headings, Step/Phase headings, numbered lists, and checklists as Flow reads them. */
 export function scanGroups(text: string, sourcePath: string, vocabulary: Vocabulary, options: ScanOptions = {}): StepGroup[] {
   const lines = visibleLines(text, false, vocabulary);
   const scan: NumberedScan = { sourcePath, original: text.split(/\r?\n/), groups: [], parents: [], active: true, context: "", vocabulary, options };
@@ -73,20 +81,20 @@ function finishOpenStep(scan: NumberedScan, end: number): void {
   last.body = scan.original.slice(last.source.startLine - 1, last.source.endLine).join("\n").trim();
 }
 
-function numberedTitle(scan: NumberedScan, title: string, level: number): { match: RegExpExecArray; stepLike: boolean } | undefined {
+function numberedTitle(title: string, level: number): { match: RegExpExecArray; stepLike: boolean } | undefined {
   if (level < 2) return undefined;
   const strict = NUMBERED.exec(title);
   if (strict) return { match: strict, stepLike: false };
-  const loose = scan.options.stepHeadings ? STEP_NUMBERED.exec(title) : null;
-  return loose ? { match: loose, stepLike: true } : undefined;
+  const named = STEP_NUMBERED.exec(title);
+  return named ? { match: named, stepLike: true } : undefined;
 }
 
 function takeHeading(scan: NumberedScan, index: number, heading: Heading): void {
   const { level, title } = heading;
   scan.context = "";
   popParentsAtOrAbove(scan.parents, level);
-  const instruction = numberedTitle(scan, title, level);
-  const excluded = headingExcluded(instruction, title, scan);
+  const instruction = numberedTitle(title, level);
+  const excluded = headingExcluded(instruction, title, level, scan);
   scan.parents.push({ level, excluded });
   if (keepsNestedHeading(scan, level)) return;
   finishOpenStep(scan, index);
@@ -108,8 +116,10 @@ function takeHeading(scan: NumberedScan, index: number, heading: Heading): void 
   });
 }
 
-function headingExcluded(instruction: unknown, title: string, scan: NumberedScan): boolean {
-  return (!instruction && scan.vocabulary.isSkipSection(title)) || scan.parents.some(parent => parent.excluded);
+function headingExcluded(instruction: unknown, title: string, level: number, scan: NumberedScan): boolean {
+  // Level-1 document titles (e.g. `# Release notes`) never skip the entire skill.
+  const selfSkipped = level > 1 && !instruction && scan.vocabulary.isSkipSection(title);
+  return selfSkipped || scan.parents.some(parent => parent.excluded);
 }
 
 function keepsNestedHeading(scan: NumberedScan, level: number): boolean {
@@ -125,18 +135,27 @@ function numberedGroup(scan: NumberedScan, level: number, stepLike: boolean): St
   return group;
 }
 
+function matchListItem(line: string): { kind: "numbered list" | "checklist"; display?: string; title: string } | undefined {
+  const numbered = LIST_ITEM.exec(line);
+  if (numbered?.[1] && numbered[2]) return { kind: "numbered list", display: numbered[1], title: numbered[2] };
+  const check = CHECKLIST_ITEM.exec(line);
+  if (check?.[1]) return { kind: "checklist", title: check[1] };
+  return undefined;
+}
+
 function takeListLine(scan: NumberedScan, index: number, line: string): void {
   if (!scan.active || scan.group?.kind === "numbered headings" || scan.parents.some(parent => parent.excluded)) return;
-  const item = LIST_ITEM.exec(line);
+  const item = matchListItem(line);
   if (!item) {
     notePlainLine(scan, index, line);
     return;
   }
   finishOpenStep(scan, index);
-  const group = scan.group ?? openListGroup(scan);
+  const group = scan.group?.kind === item.kind ? scan.group : openListGroup(scan, item.kind);
+  const display = item.display ?? String(group.steps.length + 1);
   group.steps.push({
-    display: item[1],
-    title: item[2],
+    display,
+    title: item.title,
     body: "",
     source: { path: scan.sourcePath, startLine: index + 1, endLine: index + 1 },
   });
@@ -150,8 +169,8 @@ function notePlainLine(scan: NumberedScan, index: number, line: string): void {
   scan.active = false;
 }
 
-function openListGroup(scan: NumberedScan): StepGroup {
-  const group: StepGroup = { steps: [], kind: "numbered list", ambiguous: CONDITIONAL.test(scan.context), section: scan.section };
+function openListGroup(scan: NumberedScan, kind: "numbered list" | "checklist"): StepGroup {
+  const group: StepGroup = { steps: [], kind, ambiguous: CONDITIONAL.test(scan.context), section: scan.section };
   scan.groups.push(group);
   scan.group = group;
   return group;

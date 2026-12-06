@@ -50,7 +50,7 @@ function resolveNamedAgent(resource: string, skillRoot: string, homedir: string)
 }
 
 function resolveRelativeFile(resource: string, skillRoot: string): string | undefined {
-  const file = (/(?:scripts|references|prompts)\/[^\s,`]+/.exec(resource))?.[0];
+  const file = (/(?:scripts|references|assets|prompts)\/[^\s,`"')\]}]+/.exec(resource))?.[0];
   if (!file) return undefined;
   return existingFile(path.resolve(skillRoot, file));
 }
