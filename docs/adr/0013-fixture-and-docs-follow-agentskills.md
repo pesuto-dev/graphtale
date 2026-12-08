@@ -8,7 +8,7 @@ ADR 0012 replaced Graphtale's custom `P / N1 / N2` + `## Connections` target wit
 
 ## Decision
 
-1. **Corpus target:** demo skills, release samples used as the new-format story, and the default preview skill use Mermaid flowcharts, numbered lists, checklists, or Step/Phase headings — not P/N.
+1. **Corpus target:** demo skills, release samples used as the new-format story, and the default preview skill use Mermaid flowcharts, numbered lists, checklists, or Step/Phase headings - not P/N.
 2. **Legacy keep-list:** `fixtures/analyse-ticket-pn` and `fixtures/parser-regressions/pn-cooking` remain committed P/N goldens for silent-fallback regression. Other intentional P/N unit fixtures may stay in tests without living under the public demo story.
 3. **Preview default:** a committed Mermaid branching skill under `fixtures/` (not a temp-dir-only example).
 4. **Docs:** repair and coverage docs describe Markdown/Mermaid as the target and P/N only as a silent fallback. ADR 0011's ownership, backup, and verifier rules remain in force; only its P/N format and verifier wording are superseded by ADR 0012 / this ADR.

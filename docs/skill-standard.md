@@ -2,7 +2,7 @@
 
 Graphtale does not invent its own skill format. It follows the open **[agentskills.io](https://agentskills.io)** specification (under the Linux Foundation Agentic AI Foundation) for skill packaging and frontmatter, and reads **standard Markdown and Mermaid** for step order.
 
-When a skill's flow is partial, Graphtale's fix prompt clarifies it using standard Markdown or a Mermaid `flowchart TD` block — formats that work natively on GitHub, VS Code, Cursor, and for every coding agent without Graphtale. See [ADR 0012](adr/0012-adopt-agentskills-and-mermaid.md).
+When a skill's flow is partial, Graphtale's fix prompt clarifies it using standard Markdown or a Mermaid `flowchart TD` block - formats that work natively on GitHub, VS Code, Cursor, and for every coding agent without Graphtale. See [ADR 0012](adr/0012-adopt-agentskills-and-mermaid.md).
 
 What the parser reads, including fallbacks and legacy `P/N` compatibility, is in [parser coverage](parser-coverage.md).
 

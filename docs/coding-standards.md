@@ -35,9 +35,9 @@ Counts below skip blank lines and comment-only lines, matching ESLint `max-lines
 | --- | --- | --- | --- |
 | TypeScript file | under 250 lines | 400 | `max-lines`, `npm run check:sizes` |
 | Function | 40 lines or fewer | 60 | `max-lines-per-function` |
-| Cyclomatic complexity | — | 10 | `complexity` |
-| Nesting | — | 3 | `max-depth` |
-| Parameters | — | 4, otherwise one options object | `max-params` |
+| Cyclomatic complexity | n/a | 10 | `complexity` |
+| Nesting | n/a | 3 | `max-depth` |
+| Parameters | n/a | 4, otherwise one options object | `max-params` |
 | CSS file | under 200 lines | 300 | `npm run check:sizes` |
 
 ## Types

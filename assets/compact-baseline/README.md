@@ -4,7 +4,7 @@ Regression screenshot for Compact Flow using the public Mermaid preview fixture
 (`fixtures/mermaid-branches`). Not a marketplace listing asset.
 
 Legacy P/N layout regression stays in unit tests and
-`fixtures/analyse-ticket-pn` / `fixtures/parser-regressions/pn-cooking` — those
+`fixtures/analyse-ticket-pn` / `fixtures/parser-regressions/pn-cooking` - those
 are silent-fallback goldens, not the Compact product sample.
 
 Regenerate with:

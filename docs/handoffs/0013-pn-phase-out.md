@@ -1,4 +1,4 @@
-# Handoff 0013 — P/N phase-out (fixtures & docs)
+# Handoff 0013 - P/N phase-out (fixtures & docs)
 
 Plan: [0013-pn-phase-out](../plans/0013-pn-phase-out.md). ADR: [0013](../adr/0013-fixture-and-docs-follow-agentskills.md).
 

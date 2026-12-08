@@ -4,8 +4,8 @@
 
 This repo is a Cursor and VS Code extension (Graphtale, package name `graphtale`). It has two build targets:
 
-- **Extension host** (`src/**`) — bundled by esbuild to `dist/extension.js` (see `esbuild.mjs`).
-- **Webview** (`webview/**`) — a React + `@xyflow/react` app bundled by Vite to `dist/webview/` (see `vite.config.ts`).
+- **Extension host** (`src/**`) - bundled by esbuild to `dist/extension.js` (see `esbuild.mjs`).
+- **Webview** (`webview/**`) - a React + `@xyflow/react` app bundled by Vite to `dist/webview/` (see `vite.config.ts`).
 
 Shared types live in `src/shared/protocol.ts` and are aliased as `@shared` in the webview.
 
@@ -51,3 +51,9 @@ The public product is the read-only viewer. The flow editor and later items stay
 
 - Test fixtures under `fixtures/` rely on dot-directories (for example `fixtures/project/.claude/skills/...`), which are hidden from a plain `ls`. Use `ls -a` or `find` when inspecting them.
 - `fixtures/empty-home` is a fake `homedir` in tests so user-level skill discovery stays deterministic.
+
+## Rules
+
+| Mistake | What stops it |
+| --- | --- |
+| Em dash (U+2014) in README, docs, or webview UI text | `scripts/emDashProse.test.ts` |

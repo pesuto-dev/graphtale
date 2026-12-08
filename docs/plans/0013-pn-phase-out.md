@@ -1,4 +1,4 @@
-# Plan 0013 — Phase out P/N as the public target
+# Plan 0013 - Phase out P/N as the public target
 
 Follows [ADR 0012](../adr/0012-adopt-agentskills-and-mermaid.md) and [ADR 0013](../adr/0013-fixture-and-docs-follow-agentskills.md). Progress lives in [handoff 0013](../handoffs/0013-pn-phase-out.md).
 
