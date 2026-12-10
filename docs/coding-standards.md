@@ -102,5 +102,6 @@ npm run check:sizes   # TypeScript 400, CSS 300
 ```
 
 CI runs all three. A file that already misses a rule is listed in `eslint.exceptions.mjs` or in
-`scripts/check-file-sizes.mjs`, with a TODO. Do not add `eslint-disable` comments in source. Do not add
-a new file to those lists to pass CI. Remove an entry when the file meets the rule.
+`scripts/check-file-sizes.mjs`, with a TODO. `scripts/eslint-exceptions.test.ts` fails if
+`eslint.exceptions.mjs` gains a file or a rule: fix that file instead.
+Do not add `eslint-disable` comments in source. Remove an entry when the file meets the rule.

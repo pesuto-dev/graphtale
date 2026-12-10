@@ -2,9 +2,8 @@
  * Temporary per-file ESLint exceptions.
  *
  * TODO(coding-standards): remove a file after it satisfies every listed rule.
- * New files do not belong here. Do not add eslint-disable comments in source.
- * Entries below are files this branch does not split. Drop a rule once the
- * file satisfies it.
+ * Drop a rule once the file satisfies it. Do not add eslint-disable comments
+ * in source.
  *
  * @type {Record<string, string[]>}
  */

@@ -34,9 +34,7 @@ in the VSIX.
 
 Follow [docs/coding-standards.md](docs/coding-standards.md): one responsibility
 per module, named exports, presentational components, and the size limits in
-that file. When a file already misses a rule, the exception belongs in
-`eslint.exceptions.mjs` or `scripts/check-file-sizes.mjs` with a TODO, not in
-an `eslint-disable` comment. Do not add a new file to those lists to pass CI.
+that file. Do not add an `eslint-disable` comment.
 
 `npm run preview` does not exercise the extension host. Host behavior still
 needs a local Cursor or VS Code **Run Extension** session
