@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://pesuto.dev/">
-    <img src="https://raw.githubusercontent.com/pesuto-dev/graphtale/main/assets/readme-header.png" alt="graphtale — See your SKILL.md as a step-by-step flow. Local, read-only, no LLM. Tags: agent, skill, reference. by pesuto" width="1200">
+    <img src="https://raw.githubusercontent.com/pesuto-dev/graphtale/main/assets/readme-header.png" alt="graphtale - See your SKILL.md as a step-by-step flow. Local, read-only, no LLM. Tags: agent, skill, reference. by pesuto" width="1200">
   </a>
 </p>
 

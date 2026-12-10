@@ -1,4 +1,4 @@
-# Preview sample review — 2026-09-06 (updated 2026-12-06)
+# Preview sample review - 2026-09-06 (updated 2026-12-06)
 
 Seven synthetic samples were reviewed against expectations written before
 parser execution in `fixtures/release-samples/README.md`. They cover unfamiliar
