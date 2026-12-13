@@ -301,7 +301,9 @@ export class GraphtalePanel {
   }
 
   private async openInEditor(request: Extract<WebviewToHost, { type: "openFile" }>): Promise<void> {
-    const target = resolveOpenTarget([this.procedure, this.graph], request);
+    const skillRoot = this.procedure?.rootPath ?? this.graph?.rootPath ?? this.attemptedRoot ?? os.homedir();
+    const scope = readScope({ skillRoot, homedir: os.homedir(), workspaceFolders: workspaceFolderPaths(), catalog: this.catalog });
+    const target = resolveOpenTarget([this.procedure, this.graph], request, scope);
     if (!target) return;
     try {
       const doc = await vscode.workspace.openTextDocument(vscode.Uri.file(target.path));

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-13
+
+### Fixed
+
+- A Mermaid arrow inside a node label, such as `A["Send a -> b"]` or `A[Send a -> b]`, stays in the label. Flow keeps every node, with explicit relationships and high confidence when the flowchart is complete.
+- A path under `scripts/`, `references/`, `assets/`, or `prompts/` that leaves the skill folder, such as `scripts/../../secret.txt`, is left unresolved. **Open referenced resource** opens a file only when it is inside the read scope.
+- **Copy** and **Reveal** in the Skills sidebar use the multi-selection when the clicked skill is part of that selection, and the clicked skill alone otherwise.
+
 ## [0.4.0] - 2026-12-06
 
 ### Added

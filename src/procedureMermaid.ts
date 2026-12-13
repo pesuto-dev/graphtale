@@ -1,3 +1,4 @@
+import { findMermaidArrows } from "./findMermaidArrows";
 import type { DetectedLink, DetectedStep, Detection } from "./procedureDetection";
 import { cycleFinding, reaches } from "./procedureFindings";
 import { PATTERN_LINE_LIMIT, matchHeading, popParentsAtOrAbove } from "./procedureLines";
@@ -44,12 +45,6 @@ const FENCE_OPEN = /^ {0,3}(`{3,}|~{3,})(.*)$/;
 const FLOWCHART_HEADER = /^(?:flowchart|graph)(?:\s+(?:TD|TB|BT|RL|LR))?\s*;?\s*$/i;
 const IGNORED_LINE = /^(?:%%|subgraph\b|end\b|direction\b|classDef\b|class\s|style\s|linkStyle\b|click\b|accTitle\b|accDescr\b)/i;
 const NODE_ID = /^[A-Za-z_][A-Za-z0-9_-]*$/;
-
-// Matches Mermaid arrows with optional inline or pipe labels:
-// `-->`, `--->`, `==>`, `->`, `-.->`, `-..->`, `-- label -->`, `-. label .->`,
-// `-->|label|`, `-->|"label with | pipes"|`, `-->|'same'|`
-const ARROW_PATTERN =
-  /(?:--\s+([^-\n]+?)\s+-->|-\.\s+([^.\n]+?)\s+\.->|==\s+([^=\n]+?)\s+==>|(-\.+->|-{2,}>|==+>|->)(?:\s*\|(?:"([^"]*)"|'([^']*)'|([^|\n]+))\|)?)/g;
 
 /** Extract a Mermaid flowchart (`flowchart` / `graph`) outside skip sections. */
 export function extractMermaid(
@@ -195,7 +190,7 @@ function parseStatement(
   edges: MermaidEdge[],
 ): void {
   if (IGNORED_LINE.test(statement)) return;
-  const arrows = [...statement.matchAll(ARROW_PATTERN)];
+  const arrows = findMermaidArrows(statement);
   if (arrows.length === 0) {
     for (const token of parseNodeGroup(statement)) {
       recordNode(nodes, token, lineNumber, statement);

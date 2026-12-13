@@ -144,3 +144,78 @@ describe("extractMermaid diagnostics and integration", () => {
     expect(script?.resourcePath).toBe(path.join(root, "scripts", "deploy.sh"));
   });
 });
+
+it("keeps a quoted arrow inside a node label and reports high confidence", () => {
+  const body = [
+    "---",
+    "name: send-review",
+    "description: Sends a change.",
+    "---",
+    "# Send",
+    "",
+    "```mermaid",
+    "flowchart TD",
+    '  A["Send a -> b"] --> B[Review]',
+    "  B --> C[Ship]",
+    "```",
+    "",
+  ].join("\n");
+  const found = extractMermaid(body, "SKILL.md");
+  expect(found?.steps.map((step) => step.title)).toEqual(["Send a -> b", "Review", "Ship"]);
+  expect(found?.relationships).toBe("explicit");
+  expect(found?.findings).toEqual([]);
+  const root = skillDir({ "SKILL.md": body });
+  const result = parseProcedure({ skillRoot: root, catalog: [], homedir: root });
+  expect(result.diagnosis.confidence).toBe("high");
+  expect(result.diagnosis.message).toContain("Mermaid flowchart (3 steps)");
+  expect(result.graph.nodes.filter((node) => node.id.startsWith("step:")).map((node) => node.label)).toEqual([
+    "Send a -> b",
+    "Review",
+    "Ship",
+  ]);
+});
+
+it("keeps an arrow inside a bracket label from becoming an edge", () => {
+  const md = [
+    "```mermaid",
+    "flowchart TD",
+    "  A[Send a -> b] --> B[Review]",
+    "  B --> C[Ship]",
+    "```",
+  ].join("\n");
+  const found = extractMermaid(md, "SKILL.md");
+  expect(found?.steps.map((step) => step.title)).toEqual(["Send a -> b", "Review", "Ship"]);
+  expect(found?.relationships).toBe("explicit");
+  expect(found?.findings).toEqual([]);
+  expect(found?.links.map((link) => [link.from, link.to])).toEqual([[0, 1], [1, 2]]);
+});
+
+it("does not resolve a Mermaid label path that leaves the skill folder", () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), "mermaid-escape-"));
+  roots.push(base);
+  const skill = path.join(base, "skill");
+  const secret = path.join(base, "secret.txt");
+  fs.mkdirSync(path.join(skill, "scripts"), { recursive: true });
+  fs.writeFileSync(secret, "TOP-SECRET-VALUE\n");
+  fs.writeFileSync(path.join(skill, "scripts", "ok.sh"), "#!/bin/sh\necho ok\n");
+  fs.writeFileSync(path.join(skill, "SKILL.md"), [
+    "---",
+    "name: path-check",
+    "description: Checks a path.",
+    "---",
+    "```mermaid",
+    "flowchart TD",
+    '  A["scripts/../../secret.txt"] --> B["scripts/ok.sh"]',
+    "```",
+    "",
+  ].join("\n"));
+  const result = parseProcedure({ skillRoot: skill, catalog: [], homedir: skill });
+  const leaked = result.graph.nodes.find((node) => node.id === "step:A");
+  const kept = result.graph.nodes.find((node) => node.id === "step:B");
+  expect(leaked?.label).toBe("scripts/../../secret.txt");
+  expect(leaked?.resourcePath).toBeUndefined();
+  expect(kept?.resourcePath).toBe(path.join(skill, "scripts", "ok.sh"));
+  expect(JSON.stringify(result)).not.toContain(secret);
+  expect(JSON.stringify(result)).not.toContain("TOP-SECRET-VALUE");
+  expect(result.diagnosis.confidence).toBe("high");
+});
