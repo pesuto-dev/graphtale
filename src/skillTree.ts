@@ -153,17 +153,13 @@ function filteredSkills(filter: string): { skill: CatalogSkill; groupId: SkillGr
     .filter((entry) => skillMatchesFilter(entry.skill, filter, options));
 }
 
+/** The multi-selection applies only when the context-menu skill is part of it. */
 function selectedSkills(view: vscode.TreeView<SkillTreeNode>, node?: SkillTreeNode): CatalogSkill[] {
-  const fromView = view.selection
-    .filter((entry): entry is SkillTreeNode & { type: "skill" } => entry.type === "skill")
-    .map((entry) => entry.skill);
-  if (fromView.length > 0) {
-    return uniqueSkills(fromView);
-  }
-  if (node?.type === "skill") {
+  const selected = view.selection.filter((entry): entry is SkillTreeNode & { type: "skill" } => entry.type === "skill");
+  if (node?.type === "skill" && !selected.some((entry) => entry.skill.rootPath === node.skill.rootPath)) {
     return [node.skill];
   }
-  return [];
+  return uniqueSkills(selected.map((entry) => entry.skill));
 }
 
 function uniqueSkills(skills: CatalogSkill[]): CatalogSkill[] {

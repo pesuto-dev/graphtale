@@ -52,7 +52,24 @@ function resolveNamedAgent(resource: string, skillRoot: string, homedir: string)
 function resolveRelativeFile(resource: string, skillRoot: string): string | undefined {
   const file = (/(?:scripts|references|assets|prompts)\/[^\s,`"')\]}]+/.exec(resource))?.[0];
   if (!file) return undefined;
-  return existingFile(path.resolve(skillRoot, file));
+  const resolved = path.resolve(skillRoot, file);
+  if (!staysInSkill(resolved, skillRoot)) return undefined;
+  return existingFile(resolved);
+}
+
+/** `scripts/`, `references/`, `assets/`, and `prompts/` stay inside the skill folder. */
+function staysInSkill(filePath: string, skillRoot: string): boolean {
+  return inReadScope(filePath, { skillRoot, homedir: skillRoot, roots: [pathKey(skillRoot)] });
+}
+
+function pathKey(value: string): string {
+  let resolved = path.resolve(value);
+  try {
+    resolved = fs.realpathSync.native(resolved);
+  } catch {
+    // A missing path keeps its resolved spelling.
+  }
+  return process.platform === "win32" ? resolved.toLowerCase() : resolved;
 }
 
 /** Resolve a step resource to a file, in the same order as the original scan. */
