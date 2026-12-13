@@ -105,6 +105,11 @@ function menuSkill(name: string): MenuSkill {
   };
 }
 
+/** Same spelling as the tree description: resolved path, forward slashes. */
+function shownPath(rootPath: string): string {
+  return path.resolve(rootPath).replaceAll("\\", "/");
+}
+
 it("copies and reveals the clicked skill when it is outside the selection", async () => {
   const subscriptions: { dispose(): void }[] = [];
   registerSkillTree({ subscriptions } as unknown as ExtensionContext, new SkillTreeProvider());
@@ -118,11 +123,13 @@ it("copies and reveals the clicked skill when it is outside the selection", asyn
   const copy = host.commands.get("graphtale.copySkillPath");
   const reveal = host.commands.get("graphtale.revealSkill");
   await copy?.(gamma);
-  expect(host.clipboard.mock.calls.map((call) => call[0])).toEqual(["/graphtale-tree/gamma"]);
+  expect(host.clipboard.mock.calls.map((call) => call[0])).toEqual([shownPath(gamma.skill.rootPath)]);
 
   host.clipboard.mockClear();
   await copy?.(alpha);
-  expect(host.clipboard.mock.calls.map((call) => call[0])).toEqual(["/graphtale-tree/alpha\n/graphtale-tree/beta"]);
+  expect(host.clipboard.mock.calls.map((call) => call[0])).toEqual([
+    `${shownPath(alpha.skill.rootPath)}\n${shownPath(beta.skill.rootPath)}`,
+  ]);
 
   await reveal?.(gamma);
   expect(host.revealed).toEqual(["/graphtale-tree/gamma"]);
