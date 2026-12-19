@@ -45,27 +45,30 @@ first. Catalog lists the skill’s files.
 Paste this skill into `.cursor/skills/review-change/SKILL.md` (the same layout
 works under `.claude/skills`, `.codex/skills`, or `.agents/skills`):
 
-```markdown
+````markdown
 ---
 name: review-change
-description: Review a change using its source evidence.
+description: Check test coverage before a pull request moves to review.
 ---
 
-## Instructions
-1. Read request
-2. Gather files
-3. Compare edits
-4. Check evidence
-5. Write findings
-6. Return review
+## Workflow
+
+```mermaid
+flowchart TD
+  A[Inspect the PR diff] --> B{Tests cover the change?}
+  B -->|Yes| C[Review the implementation]
+  B -->|No| D[Request focused tests]
 ```
+````
 
-Open that `SKILL.md` and choose **Open Agent Skill Flow**. The six numbered
-instructions become six source-linked steps. Select a step and choose **Open
-instruction** to jump to the source line. Flow refreshes on its own after you
-save the file. The viewer never writes the skill.
+Open that `SKILL.md` and choose **Open Agent Skill Flow**. The test-coverage
+decision splits the flow into **Yes** and **No** paths. Select a step and
+choose **Open instruction** to jump to its source line. Flow refreshes on its
+own after you save the file. The viewer never writes the skill.
 
-![Complete six-step review in Compact view](assets/marketplace/procedure-numbered-review.png)
+For a workflow without decisions, a numbered list works too:
+
+![Numbered-list review in Compact view](assets/marketplace/procedure-numbered-review.png)
 
 Supported locations are listed in [docs/skill-locations.md](docs/skill-locations.md).
 
